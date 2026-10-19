@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Tourposter: Aus deiner Radtour (FIT, GPX, TCX) und deinen Fotos wird ein Poster mit Karte, Route und Höhenprofil – direkt im Browser, deine Daten bleiben auf deinem Gerät. Als PNG oder PDF exportieren.">
+<meta name="description" content="Tourposter: Aus deiner Radtour (FIT, GPX, TCX) und deinen Fotos wird ein Poster mit Karte, Route und Höhenprofil – direkt im Browser, deine Daten bleiben auf deinem Gerät. Als PNG, JPEG oder PDF exportieren.">
 <meta property="og:title" content="Tourposter – dein Radtour-Poster aus Route und Fotos">
 <meta property="og:description" content="Karte, Route, Höhenprofil und deine Fotos als Poster. Läuft im Browser, ohne Upload.">
 <meta property="og:type" content="website">
@@ -574,7 +574,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     <div class="step" data-t="export">
       <h2><span class="no">5</span>Export</h2>
       <button class="btn primary" id="expng">PNG herunterladen <small>in gewählter Größe</small></button>
-      <button class="btn" id="expdf">PDF <small>für den Druck</small></button>
+      <div class="btnrow"><button class="btn" id="expjpg" title="JPEG in Druckauflösung (Qualität 95 %) – für Fotodienste wie dm, Rossmann, Cewe, die kein PNG/PDF annehmen">JPEG <small>für Fotodienste (dm, Cewe …)</small></button><button class="btn" id="expdf">PDF <small>für Druckereien</small></button></div>
       <div class="btnrow"><button class="btn" id="exshare" title="Kleines JPEG für Nachrichten, Mail oder Web – nicht zum Drucken">Webvariante <small>klein, nicht zum Drucken</small></button><button class="btn ghost" id="exshare2" hidden title="Dasselbe Bild direkt über das Teilen-Menü des Geräts weitergeben">Teilen</button></div>
       <label class="f">Projekt (Tour + Layout + Fotos in Originalgröße)</label>
       <div class="btnrow"><button class="btn" id="exzip">Projekt sichern <small>.zip</small></button><label class="btn ghost" id="ldzip" style="cursor:pointer">Projekt laden<input type="file" accept=".zip,application/zip" style="display:none"></label></div>
@@ -3419,6 +3419,9 @@ main { position:relative; overflow:hidden; background:#08111a; }
   // Canvas -> Blob mit Zeitlimit; Safari liefert bei sehr großen Flächen (z. B. 40 × 60 cm = 33 MP) für PNG still null oder wirft
   const canvasBlob = (c, type, q, ms = 120000) => new Promise(r => { let done = false; const fin = b => { if (!done) { done = true; r(b || null); } };
     try { c.toBlob(fin, type, q); } catch (e) { console.warn('toBlob', e); fin(null); } setTimeout(() => fin(null), ms); });
+  $('#expjpg').addEventListener('click', async () => { if (!exportOk()) return; try { say('Rendert …'); const c = await renderPrint(); say(`JPEG wird kodiert (${c.width} × ${c.height} px) …`);
+    const b = await canvasBlob(c, 'image/jpeg', .95); if (!b) throw new Error('Bild konnte nicht kodiert werden – kleineres Format wählen');
+    download(b, fname() + '_' + state.paper + '.jpg'); say(`JPEG gespeichert (${(b.size / 1048576).toFixed(1)} MB, Qualität 95 %).`, 'ok'); } catch (e) { say('Fehler: ' + e.message, 'err'); console.error(e); } });
   $('#expng').addEventListener('click', async () => { if (!exportOk()) return; try { say('Rendert …'); const c = await renderPrint();
     const mp = (c.width * c.height / 1e6).toFixed(0); say(`PNG wird kodiert (${c.width} × ${c.height} px, ${mp} MP) …`);
     let b = await canvasBlob(c, 'image/png'), ext = 'png';
