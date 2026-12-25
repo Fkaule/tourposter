@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Tourposter: Aus deiner Radtour (FIT, GPX, TCX) und deinen Fotos wird ein Poster mit Karte, Route und Höhenprofil – direkt im Browser, deine Daten bleiben auf deinem Gerät. Als PNG oder PDF exportieren.">
+<meta name="description" content="Tourposter: Aus deiner Radtour (FIT, GPX, TCX) und deinen Fotos wird ein Poster mit Karte, Route und Höhenprofil – direkt im Browser, deine Daten bleiben auf deinem Gerät. Als PNG, JPEG oder PDF exportieren.">
 <meta property="og:title" content="Tourposter – dein Radtour-Poster aus Route und Fotos">
 <meta property="og:description" content="Karte, Route, Höhenprofil und deine Fotos als Poster. Läuft im Browser, ohne Upload.">
 <meta property="og:type" content="website">
@@ -99,7 +99,7 @@ button.tfedit { margin-top:6px; width:100%; background:var(--panel2); color:var(
 .tile:hover .ico, .tile .ico.gps, .tile .ico.on.gps { opacity:.95; transform:none; }
 .tile.sel .ico { opacity:.55; transform:none; }
 .tile.sel:hover .ico { opacity:.95; }
-.tile .num.star { background:#f2b632; color:#1c1a12; }
+.tile .num.star { background:var(--pa); color:var(--pstar,#fff); }
 .tile .ico { width:22px; height:22px; border-radius:11px; background:rgba(13,26,38,.82); color:#e6edf3; display:grid; place-items:center; cursor:pointer; }
 .tile .ico:hover { opacity:1 !important; background:rgba(13,26,38,.95); }
 .tile .ico.star { color:#8fa3b8; }
@@ -107,7 +107,7 @@ button.tfedit { margin-top:6px; width:100%; background:var(--panel2); color:var(
 .tile .ico.lock .shackle { transform:translate(3px,-2px) rotate(20deg); transform-origin:16px 7px; }
 .tile .ico.lock.on { color:#1c1a12; background:#ffc857; }
 .tile .ico.lock.on .shackle { transform:none; }
-.tile .ico.star.on { color:#1c1a12; background:#f2b632; }
+.tile .ico.star.on { color:#fff; background:var(--accent); }
 .tile .ico.gps { color:#ff8a70; }
 .tile .ico.gps.on { background:var(--accent); color:#fff; animation:geoblink 1s infinite; }
 .tile .ico.gps.on .slash { display:none; }
@@ -202,9 +202,10 @@ main { position:relative; overflow:hidden; background:#08111a; }
 #titlegrip { position:absolute; right:-7px; top:0; width:14px; height:100%; cursor:ew-resize; pointer-events:auto; touch-action:none; }
 #titlegrip::after { content:''; position:absolute; top:50%; left:5px; width:4px; height:44px; margin-top:-22px; border-radius:2px; background:var(--pmuted); opacity:0; transition:opacity .15s; }
 #titlegrip:hover::after, #titlegrip.on::after { opacity:.8; }
+.tile .c:empty { background:none; }
 #title .date { color:var(--pa); font-weight:700; font-size:calc(12px * var(--ts, 1)); letter-spacing:.32em; display:flex; align-items:center; gap:12px; }
 #title .date::before { content:""; width:28px; height:2px; background:var(--pa); display:inline-block; }
-#title .h { overflow-wrap:anywhere; font-weight:900; font-size:calc(80px * var(--tt, 1)); line-height:.92; letter-spacing:-.02em; color:var(--ptext); margin-top:26px; white-space:pre-line; }
+#title .h { overflow-wrap:anywhere; font-weight:900; font-size:calc(80px * var(--tt, 1)); line-height:.92; letter-spacing:-.02em; color:var(--ptext); margin-top:26px; white-space:pre-line; position:relative; }
 #title .sub { color:var(--psub); font-size:calc(16px * var(--ts, 1)); line-height:1.4; margin-top:14px; white-space:pre-line; }
 #stats { position:absolute; left:56px; top:var(--statsTop,322px); display:flex; gap:28px; }
 #stats div { display:flex; flex-direction:column; gap:4px; padding-right:28px; border-right:1px solid var(--pline); }
@@ -232,7 +233,9 @@ main { position:relative; overflow:hidden; background:#08111a; }
 [contenteditable] { outline:none; border-radius:4px; cursor:text; }
 [contenteditable]:hover { box-shadow:0 0 0 1.5px rgba(255,90,54,.6); }
 [contenteditable]:focus { box-shadow:0 0 0 2px var(--accent); }
-#band { position:absolute; left:0; bottom:0; width:100%; height:100px; background:var(--pband); border-top:1px solid var(--pline); pointer-events:none; }
+#band { position:absolute; left:0; bottom:0; width:100%; height:100px; background:linear-gradient(var(--pband),var(--pband)), var(--pbg); border-top:1px solid var(--pline); pointer-events:none; }
+/* Quellenangabe der Karte – von OpenStreetMap und OpenMapTiles auf jedem Poster verlangt, deshalb nicht abschaltbar */
+#credit { position:absolute; right:16px; bottom:calc(var(--bandH,100px) + 14px); writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; font-size:calc(7px * var(--ts,1)); line-height:1; color:var(--pmuted); text-shadow:0 0 2px var(--phalo),0 0 2px var(--phalo); pointer-events:none; }
 #bandgrip { position:absolute; left:0; right:0; top:-6px; height:12px; cursor:ns-resize; pointer-events:auto; touch-action:none; }
 #bandgrip::after { content:''; position:absolute; left:50%; top:4px; width:44px; height:4px; margin-left:-22px; border-radius:2px; background:var(--pmuted); opacity:0; transition:opacity .15s; }
 #bandgrip:hover::after, #bandgrip.on::after { opacity:.8; }
@@ -248,8 +251,9 @@ main { position:relative; overflow:hidden; background:#08111a; }
 .pin { position:absolute; transform:translate(-50%,-50%); cursor:grab; touch-action:none; min-width:calc(26px * var(--ts, 1)); height:calc(26px * var(--ts, 1)); padding:0 calc(8px * var(--ts, 1)); box-sizing:border-box; border-radius:calc(13px * var(--ts, 1)); background:#fff; color:#0d1a26; box-shadow:0 4px 12px rgba(0,0,0,.5); font:700 13px/26px var(--pfont, Montserrat, Arial, sans-serif); font-size:calc(13px * var(--ts, 1)); line-height:calc(26px * var(--ts, 1)); text-align:center; white-space:nowrap; }
 #stage.mapmode .pin { pointer-events:none; }   /* beim Verschieben der Karte fangen die Marken nichts ab */
 .pin.moved { outline:1px solid rgba(127,127,127,.35); }
-.tile { position:absolute; border-radius:var(--fr,0px); overflow:hidden; box-shadow:0 24px 48px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); cursor:grab; touch-action:none; }
-#stage.mat .tile { box-shadow:0 0 0 var(--mat) var(--pbg), 0 0 0 var(--mat1) var(--pline), 0 24px 48px rgba(0,0,0,.45); }
+.tile { position:absolute; border-radius:var(--fr,0px); overflow:hidden; box-shadow:var(--psh), 0 0 0 1px rgba(255,255,255,.08); cursor:grab; touch-action:none; }
+#stage.mat { --psp:var(--mat); }   /* den Schatten wirft das Passepartout, nicht das Foto */
+#stage.mat .tile { box-shadow:0 0 0 var(--mat) var(--pbg), 0 0 0 var(--mat1) var(--pline), var(--psh); }
 #stage.fray:not(.mat) .tile { box-shadow:none; filter:drop-shadow(0 18px 24px rgba(0,0,0,.5)); }
 #stage.marks .tile::before, #stage.marks .tile::after { content:''; position:absolute; width:12px; height:12px; border:1.5px solid var(--pa); pointer-events:none; z-index:2; }
 #stage.marks .tile::before { left:calc(-1 * var(--mk)); top:calc(-1 * var(--mk)); border-right:0; border-bottom:0; }
@@ -272,7 +276,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
 .tile .z { position:absolute; right:10px; top:12px; height:22px; padding:0 7px; border-radius:11px; background:rgba(13,26,38,.85); color:#fff; font:600 11px/22px Montserrat, Arial, sans-serif; }
 .tile .hud { position:absolute; left:12px; top:12px; display:flex; align-items:center; gap:6px; }
 .tile .num { position:relative; cursor:pointer; min-width:calc(26px * var(--ts, 1)); height:calc(26px * var(--ts, 1)); padding:0 calc(8px * var(--ts, 1)); box-sizing:border-box; border-radius:calc(13px * var(--ts, 1)); background:var(--ppill); color:#fff; font:700 13px/26px var(--pfont, Montserrat, Arial, sans-serif); font-size:calc(13px * var(--ts, 1)); line-height:calc(26px * var(--ts, 1)); text-align:center; }
-.tile .c { position:absolute; left:0; right:0; bottom:0; padding:calc(26px * max(1, var(--ts, 1))) 14px 12px; background:linear-gradient(to top, rgba(6,12,18,.85), rgba(6,12,18,0)); color:#e6edf3; font:500 12px/1.2 var(--pfont, Montserrat, Arial, sans-serif); font-size:calc(12px * var(--ts, 1)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tile .c { position:absolute; left:0; right:0; bottom:0; padding:calc(26px * max(1, var(--ts, 1))) 14px 12px; background:linear-gradient(to top, rgba(6,12,18,.6), rgba(6,12,18,0)); color:#fff; text-shadow:0 1px 3px rgba(6,12,18,.6); font:500 12px/1.2 var(--pfont, Montserrat, Arial, sans-serif); font-size:calc(12px * var(--ts, 1)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .tile .rs { position:absolute; width:11px; height:11px; background:rgba(255,255,255,.92); border:1.5px solid #0d1a26; border-radius:3px; box-shadow:0 1px 3px rgba(0,0,0,.35); opacity:0; transition:opacity .12s; }
 .tile:hover .rs, .tile.sel .rs { opacity:1; }
 .tile .rs.nw { left:-5px; top:-5px; cursor:nwse-resize; } .tile .rs.ne { right:-5px; top:-5px; cursor:nesw-resize; }
@@ -368,7 +372,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
 .hc .ar { fill:none; stroke:var(--accent); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .hc .dash { fill:none; stroke:var(--accent); stroke-width:1.2; stroke-dasharray:3 2; } .hc .dash2 { stroke:#fff; stroke-width:.8; stroke-dasharray:2 2; }
 .hc .ring { fill:none; stroke:#fff; stroke-width:1.2; }
-.hc .ico { fill:rgba(13,26,38,.9); stroke:#3a5068; stroke-width:.8; } .hc .ico.star { fill:#f2b632; } .hc .ico.lock { fill:#ffc857; } .hc .ico.gps { fill:var(--accent); }
+.hc .ico { fill:rgba(13,26,38,.9); stroke:#3a5068; stroke-width:.8; } .hc .ico.star { fill:var(--accent); } .hc .ico.lock { fill:#ffc857; } .hc .ico.gps { fill:var(--accent); }
 .hc .route { fill:none; stroke:var(--accent); stroke-width:2.2; stroke-linecap:round; }
 .hc .btn { fill:var(--panel2); stroke:var(--line); } .hc .tb { fill:#e6edf3; font:600 7px Montserrat, Arial, sans-serif; text-anchor:middle; }
 .hc .t { fill:#8fa3b8; font:600 7px Montserrat, Arial, sans-serif; text-anchor:middle; } .hc .tl { fill:#e6edf3; font:600 8px Montserrat, Arial, sans-serif; }
@@ -481,6 +485,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
       <label class="f" style="margin-top:10px">Sportart</label>
       <select id="sport" title="Bestimmt Titelvorschlag, Untertitel und Kennzahlen"><option value="">automatisch (aus der Datei)</option><option value="bike">Rad</option><option value="hike">Wandern</option><option value="canoe">Kanu</option></select>
       <div class="list" id="stages"></div>
+      <div class="hint" id="placeshint" hidden>Auf der Karte ausgeblendet: <span id="placeslist"></span> · <a href="#" id="placesback">wieder zeigen</a></div>
       <label class="f" style="margin-top:12px">Anreise &amp; Transfer</label>
       <div class="hint" style="margin-top:0">Strecken mit Zug, Bus, Fähre oder Auto – gestrichelt dargestellt und nicht in den Kennzahlen enthalten. Punkte lassen sich nach dem Anlegen im Poster ziehen (Symbol anklicken).</div>
       <div class="toolrow">
@@ -576,7 +581,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     <div class="step" data-t="export">
       <h2><span class="no">5</span>Export</h2>
       <button class="btn primary" id="expng">PNG herunterladen <small>in gewählter Größe</small></button>
-      <button class="btn" id="expdf">PDF <small>für den Druck</small></button>
+      <div class="btnrow"><button class="btn" id="expjpg" title="JPEG in Druckauflösung (Qualität 95 %) – für Fotodienste wie dm, Rossmann, Cewe, die kein PNG/PDF annehmen">JPEG <small>für Fotodienste (dm, Cewe …)</small></button><button class="btn" id="expdf">PDF <small>für Druckereien</small></button></div>
       <div class="btnrow"><button class="btn" id="exshare" title="Kleines JPEG für Nachrichten, Mail oder Web – nicht zum Drucken">Webvariante <small>klein, nicht zum Drucken</small></button><button class="btn ghost" id="exshare2" hidden title="Dasselbe Bild direkt über das Teilen-Menü des Geräts weitergeben">Teilen</button></div>
       <label class="f">Projekt (Tour + Layout + Fotos in Originalgröße)</label>
       <div class="btnrow"><button class="btn" id="exzip">Projekt sichern <small>.zip</small></button><label class="btn ghost" id="ldzip" style="cursor:pointer">Projekt laden<input type="file" accept=".zip,application/zip" style="display:none"></label></div>
@@ -587,7 +592,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
         <button class="btn danger" id="reset" title="Tour, Fotos und alle Einstellungen verwerfen"><span><svg viewBox="0 0 20 20" width="15" height="15" style="vertical-align:-2px;margin-right:7px"><path d="M4 6h12M8 6V4.5h4V6M6 6l.8 9.5h6.4L14 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Zurücksetzen</span></button>
       </div>
       <div class="legal"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · © Tourposter</div>
-      <div class="hint">Es werden keine Daten hochgeladen – nur die Kartenkacheln kommen aus dem Netz (OpenFreeMap sieht die Region, sonst nichts).</div>
+      <div class="hint">Tour und Fotos bleiben auf diesem Gerät. Aus dem Netz kommen nur Karte und Höhendaten (OpenFreeMap und AWS sehen die Region) und die Ortssuche, wenn du sie benutzt.</div>
     </div>
     </div>
     <div id="status"></div>
@@ -605,6 +610,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
         <div id="pins"></div>
         <div id="tiles"></div>
         <div id="tfhandles"></div>
+        <div id="credit"></div>
         <div id="bandfade"></div><div id="band"><div id="bandgrip" title="Höhenprofil größer/kleiner ziehen"></div><svg id="profile" viewBox="0 0 1123 100" preserveAspectRatio="none"></svg><svg id="profhover" viewBox="0 0 1123 100" preserveAspectRatio="none"></svg></div>
       </div>
     </div></div></div>
@@ -647,7 +653,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
           <label>Szene <select id="wallroom"></select></label>
           <label>Größe <select id="wallsize"></select></label>
           <label>Ausrichtung <select id="wallorient"><option value="portrait">Hochkant</option><option value="landscape">Quer</option></select></label>
-          <label>Stil <select id="wallstyle"><option value="nacht">Nacht</option><option value="fjord">Fjord</option><option value="hell">Hell</option><option value="retro">Retro</option><option value="wald">Wald</option><option value="kohle">Kohle</option><option value="blaupause">Blaupause</option><option value="mono">Mono</option><option value="sand">Sand</option></select></label>
+          <label>Stil <select id="wallstyle"><option value="nacht">Nacht</option><option value="fjord">Fjord</option><option value="hell">Hell</option><option value="retro">Retro</option><option value="wald">Wald</option><option value="kohle">Kohle</option><option value="blaupause">Blaupause</option><option value="mono">Mono</option><option value="sand">Sand</option><option value="tusche">Tusche</option></select></label>
           <label>Rahmen <select id="wallframe"><option value="none" selected>ohne</option><option value="black">schwarz, schmal</option><option value="oak">Eiche</option><option value="white">weiß</option></select></label>
           <button class="btn ghost" id="walluse" style="width:auto;margin:0;padding:6px 10px;font-size:11px">Größe übernehmen</button>
         </div><button id="wallclose">×</button></div>
@@ -677,13 +683,13 @@ main { position:relative; overflow:hidden; background:#08111a; }
         <div class="hhead"><b>So geht's</b><button id="helpclose">×</button></div>
         <div class="hgrid">
           <div class="hc"><svg viewBox="0 0 80 56"><rect x="14" y="10" width="36" height="28" rx="4" class="ph"/><path d="M56 30l12 6-5 2 3 6-3 1-3-6-4 4z" class="cur"/><path d="M8 24h4M8 24l3-3M8 24l3 3" class="ar"/></svg><b>Verschieben</b>Foto ziehen. Rastet an Kanten, Mitten und gleichen Abständen ein (orange Linien).</div>
-          <div class="hc"><svg viewBox="0 0 80 56"><rect x="16" y="12" width="40" height="28" rx="4" class="ph"/><rect x="12" y="8" width="8" height="8" class="hd"/><rect x="52" y="8" width="8" height="8" class="hd"/><rect x="12" y="36" width="8" height="8" class="hd"/><rect x="52" y="36" width="8" height="8" class="hd"/><rect x="30" y="9" width="12" height="4" class="hd"/><rect x="55" y="20" width="4" height="12" class="hd"/></svg><b>Größe</b>Ecken = proportional, Kantengriffe = nur Breite/Höhe. Shift an der Ecke hält das Seitenverhältnis fest.</div>
+          <div class="hc"><svg viewBox="0 0 80 56"><rect x="16" y="12" width="40" height="28" rx="4" class="ph"/><rect x="12" y="8" width="8" height="8" class="hd"/><rect x="52" y="8" width="8" height="8" class="hd"/><rect x="12" y="36" width="8" height="8" class="hd"/><rect x="52" y="36" width="8" height="8" class="hd"/><rect x="30" y="9" width="12" height="4" class="hd"/><rect x="55" y="20" width="4" height="12" class="hd"/></svg><b>Größe</b>Ecken = Breite und Höhe, Kantengriffe = nur eine davon. Shift an der Ecke hält das Seitenverhältnis fest.</div>
           <div class="hc"><svg viewBox="0 0 80 56"><rect x="14" y="10" width="40" height="30" rx="4" class="ph"/><rect x="18" y="14" width="32" height="22" class="dash"/><circle cx="62" cy="40" r="7" class="ring"/><path d="M62 35v10M57 40h10" class="ar"/></svg><b>Ausschnitt</b>Doppelklick aufs Foto: ziehen verschiebt das Bild im Rahmen, Mausrad/Slider zoomt. Esc beendet.</div>
-          <div class="hc"><svg viewBox="0 0 80 56"><rect x="10" y="12" width="26" height="20" rx="3" class="ph sel"/><rect x="44" y="18" width="26" height="20" rx="3" class="ph sel"/><text x="40" y="52" class="t">Shift + Klick</text></svg><b>Mehrfachauswahl</b>Shift-Klick wählt mehrere Fotos, die dann zusammen verschoben und ausgerichtet werden.</div>
+          <div class="hc"><svg viewBox="0 0 80 56"><rect x="10" y="12" width="26" height="20" rx="3" class="ph sel"/><rect x="44" y="18" width="26" height="20" rx="3" class="ph sel"/><text x="40" y="52" class="t">Shift + Klick</text></svg><b>Mehrfachauswahl</b>Shift-Klick wählt mehrere Fotos, die dann zusammen verschoben oder mit Entf entfernt werden.</div>
           <div class="hc"><svg viewBox="0 0 80 56"><circle cx="18" cy="16" r="9" class="ico lock"/><rect x="14" y="15.5" width="8" height="6" rx="1" fill="#1c1a12"/><path d="M15.5 15.5v-2a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="#1c1a12" stroke-width="1.4"/><circle cx="40" cy="16" r="9" class="ico star"/><path d="M40 10l1.8 3.8 4.2.5-3.1 2.9.8 4.1-3.7-2-3.7 2 .8-4.1-3.1-2.9 4.2-.5z" fill="#1c1a12"/><circle cx="62" cy="16" r="9" class="ico gps"/><path d="M62 10a4 4 0 0 0-4 4c0 3 4 7 4 7s4-4 4-7a4 4 0 0 0-4-4z" fill="#fff"/><text x="40" y="46" class="t">Schloss · Stern · Ort</text></svg><b>Nummer &amp; Icons</b>Klick auf die Nummer = Highlight ★ (größer im Auto-Layout). Beim Überfahren: Schloss = fixiert (Automatik lässt es in Ruhe), Pin/Lupe = Aufnahmeort setzen oder suchen – setzen geht per Klick auf die Karte oder ins Höhenprofil.</div>
-          <div class="hc"><svg viewBox="0 0 80 56"><path d="M8 40c10-20 20 10 30-6s20-14 34 2" class="route"/><rect x="26" y="6" width="28" height="12" rx="6" class="btn"/><text x="40" y="15" class="tb">Karte</text></svg><b>Karte</b>Button „Karte“ oben rechts, dann verschieben/zoomen (Maus, Finger oder Slider). „Auf Route einpassen“ setzt zurück. Die Route bleibt auch hinter dem Titel sichtbar; wie stark die Umgebung dort abgedunkelt wird, regelt „Abdeckung hinter dem Titel“ im Poster-Block.</div>
+          <div class="hc"><svg viewBox="0 0 80 56"><path d="M8 40c10-20 20 10 30-6s20-14 34 2" class="route"/><rect x="26" y="6" width="28" height="12" rx="6" class="btn"/><text x="40" y="15" class="tb">Karte</text></svg><b>Karte</b>Button „Karte“ oben rechts, dann verschieben/zoomen (Maus, Finger oder Slider). „Auf Route einpassen“ setzt zurück. Die Route bleibt auch hinter dem Titel sichtbar; wie stark die Umgebung dort abgedunkelt wird, regelt „Abdeckung hinter dem Titel“ im Design-Block.</div>
           <div class="hc"><svg viewBox="0 0 80 56"><path d="M6 40c10-6 18-6 28-10" class="route"/><path d="M34 30c12-5 22-12 40-16" class="dash2"/><circle cx="52" cy="21" r="7" class="ico lock"/><path d="M48 22.5h8l-1 2.5h-6zM49.5 22.5V19h3l1.7 1.7V22.5M51.5 19v-1.5h1" fill="none" stroke="#1c1a12" stroke-width="1.1" stroke-linejoin="round"/></svg><b>Anreise &amp; Transfer</b>Strecken mit Zug, Bus, Fähre oder Auto: im Tour-Feld anlegen – Abfahrt und Ankunft per Ortssuche oder Klick auf die Karte. Das Symbol im Poster anklicken, dann lassen sich die Punkte ziehen und Zwischenpunkte setzen (etwa damit die Fähre im Wasser bleibt). Gestrichelt dargestellt, nicht in den Kennzahlen.</div>
-          <div class="hc"><svg viewBox="0 0 80 56"><path d="M8 30c14-10 30-12 64-8" class="route"/><text x="30" y="20" class="tl">Ortsname</text><circle cx="52" cy="26" r="2.5" fill="#fff"/><path d="M52 26L46 21" class="dash2"/></svg><b>Ortsnamen</b>Start, Ziel, Übernachtungen: ziehen = verschieben, Doppelklick = Text ändern, Entf = ausblenden.</div>
+          <div class="hc"><svg viewBox="0 0 80 56"><path d="M8 30c14-10 30-12 64-8" class="route"/><text x="30" y="20" class="tl">Ortsname</text><circle cx="52" cy="26" r="2.5" fill="#fff"/><path d="M52 26L46 21" class="dash2"/></svg><b>Ortsnamen</b>Start, Ziel, Übernachtungen: ziehen = verschieben, Doppelklick = Text ändern, Entf = ausblenden (im Tour-Feld lässt er sich wieder zeigen).</div>
           <div class="hc"><svg viewBox="0 0 80 56"><rect x="6" y="34" width="68" height="16" class="band"/><path d="M6 34h68" class="grip"/><path d="M40 30l-4-5h8zM40 24v-8" class="ar"/><path d="M10 46c8-6 14 2 22-4s16-2 24 0 8 2 12 0" class="prof"/></svg><b>Höhenprofil</b>Höhe richtet sich nach der Bergigkeit der Tour; Oberkante ziehen = Höhe, Doppelklick = zurück auf Automatik. Fotos erscheinen als nummerierte Punkte (im Poster-Block abschaltbar). Beim Ort setzen kann man statt auf die Karte auch ins Profil klicken; eine Markierung zeigt dabei live Kilometer und Höhe, nahe Gipfel rasten ein.</div>
           <div class="hc"><svg viewBox="0 0 80 56"><rect x="10" y="10" width="34" height="26" rx="3" class="dash"/><circle cx="46" cy="30" r="11" class="ring"/><path d="M41 30h10M46 25v10" class="ar"/><path d="M54 38l8 8" class="ar"/></svg><b>Detailansicht</b>Unten rechts − und + vergrößern das Poster (oder Strg/Cmd + Mausrad), „einpassen“ zeigt es wieder ganz, „Breite“ füllt den Bereich waagerecht (senkrecht wird gescrollt), ⛶ schaltet auf Vollbild (Esc beendet). Im Zoom werden Karte und Fotos in voller Auflösung gezeigt.</div>
           <div class="hc"><svg viewBox="0 0 80 56"><text x="10" y="24" class="th">Titel</text><rect x="8" y="8" width="44" height="22" class="dash"/><text x="10" y="42" class="t2">Untertitel · 209 km</text></svg><b>Texte</b>Titel, Untertitel und Kennzahlen direkt im Poster anklicken und tippen (Enter = neue Zeile).</div>
@@ -724,8 +730,9 @@ main { position:relative; overflow:hidden; background:#08111a; }
     for (const [k, p] of Object.entries(PAPER)) { if (p[2] !== grp) { grp = p[2]; sel.insertAdjacentHTML('beforeend', `<optgroup label="${{ DIN: 'DIN', Poster: 'Posterdruck (cm)', Screen: 'Bildschirm / Handy (px)' }[grp]}"></optgroup>`); }
       sel.lastElementChild.insertAdjacentHTML('beforeend', `<option value="${k}"${k === 'A3' ? ' selected' : ''}>${p[3]?.label || (grp === 'DIN' ? k + ' · ' : '') + (p[0] % 10 || p[1] % 10 ? p[0] + ' × ' + p[1] + ' mm' : p[0] / 10 + ' × ' + p[1] / 10 + ' cm')}</option>`); } }
   let S = 3508 / 1123;                         // Druckfaktor (Canvas-px -> Druck-px), je nach Papiergröße
-  const state = { terrain: true, relief: .6, format: 'portrait', paper: 'A3', bandH: null, showBand: true, grade: 0, font: 'montserrat', photoScale: 1, frame: { corners: 'sharp', mat: 8, marks: false, fray: 0 }, gap: 20, stages: [], transfers: [], tfSeen: [], photos: [], places: [], date: '', title: '', subline: '', stats: [] };
-  $('#paper').addEventListener('change', e => { state.paper = e.target.value; setFormat(state.format); });
+  const state = { terrain: true, relief: .6, format: 'portrait', paper: 'A3', bandH: null, showBand: true, grade: 0, font: 'montserrat', photoScale: 1, frame: { corners: 'sharp', mat: 8, marks: false, fray: 0 }, gap: 20, stages: [], transfers: [], tfSeen: [], photos: [], places: [], lagen: {}, date: '', title: '', subline: '', stats: [] };
+  const kopie = o => JSON.parse(JSON.stringify(o)), LEER = kopie(state);         // Ausgangswerte, siehe restore()
+  $('#paper').addEventListener('change', e => wechselFormat(state.format, e.target.value));
   const originals = new Map();                 // photo.id -> File
   let selected = new Set(); const isSel = id => selected.has(id);
   let cropMode = null;
@@ -745,13 +752,13 @@ main { position:relative; overflow:hidden; background:#08111a; }
     { id: 'boundary-country', type: 'line', source: 'openmaptiles', 'source-layer': 'boundary', filter: ['all', ['==', 'admin_level', 2], ['!=', 'maritime', 1]], paint: { 'line-color': INK_SOFT, 'line-opacity': .85, 'line-width': 1.1, 'line-dasharray': [5, 3, 1.5, 3] } },
   ] };
   const THEMES = {
-    nacht: { map: 'https://tiles.openfreemap.org/styles/dark', accent: '#ff5a36', bg: '#0d1a26', vig: '13,26,38', text: '#ffffff', cap: '#e6edf3', sub: '#b7c5d3', muted: '#8fa3b8', band: 'rgba(6,12,18,.86)', line: '#283440', halo: '#0d1a26', pill: 'rgba(13,26,38,.85)', grid: '#283440', axis: '#788c9e', pinBg: '#ffffff', pinFg: '#0d1a26', vigA: .9, tint: '#1e3a55', tintA: .35, sat: .8 },
-    fjord: { map: 'https://tiles.openfreemap.org/styles/fiord', accent: '#ffb347', bg: '#1c2a3a', vig: '28,42,58', text: '#ffffff', cap: '#eef3f8', sub: '#c3cfdb', muted: '#8ea0b4', band: 'rgba(12,22,34,.88)', line: '#33475c', halo: '#1c2a3a', pill: 'rgba(28,42,58,.85)', grid: '#33475c', axis: '#8ea0b4', pinBg: '#ffffff', pinFg: '#1c2a3a', vigA: .92, tint: '#274b6e', tintA: .38, sat: .75 },
+    nacht: { map: 'https://tiles.openfreemap.org/styles/dark', land: '#182a3b', water: '#0d1a26', accent: '#ff5a36', bg: '#0d1a26', vig: '13,26,38', text: '#ffffff', cap: '#e6edf3', sub: '#b7c5d3', muted: '#8fa3b8', band: 'rgba(6,12,18,.86)', line: '#283440', halo: '#0d1a26', pill: 'rgba(13,26,38,.85)', grid: '#283440', axis: '#788c9e', pinBg: '#ffffff', pinFg: '#0d1a26', vigA: .9, tint: '#1e3a55', tintA: .35, sat: .8 },
+    fjord: { map: 'https://tiles.openfreemap.org/styles/fiord', land: '#2d4259', water: '#1c2a3a', accent: '#ffb347', bg: '#1c2a3a', vig: '28,42,58', text: '#ffffff', cap: '#eef3f8', sub: '#c3cfdb', muted: '#8ea0b4', band: 'rgba(12,22,34,.88)', line: '#33475c', halo: '#1c2a3a', pill: 'rgba(28,42,58,.85)', grid: '#33475c', axis: '#8ea0b4', pinBg: '#ffffff', pinFg: '#1c2a3a', vigA: .92, tint: '#274b6e', tintA: .38, sat: .75 },
     hell:  { map: 'https://tiles.openfreemap.org/styles/positron', accent: '#d9452f', bg: '#f4f3ef', vig: '244,243,239', text: '#1c2430', cap: '#1c2430', sub: '#4a5563', muted: '#6b7785', band: 'rgba(255,255,255,.94)', line: '#d5d9de', halo: '#f4f3ef', pill: 'rgba(28,36,48,.85)', grid: '#d5d9de', axis: '#6b7785', pinBg: '#1c2430', pinFg: '#ffffff', vigA: .95, tint: '#e9dfd0', tintA: .3, sat: .8 },
     retro: { map: 'https://tiles.openfreemap.org/styles/bright', accent: '#b8402c', bg: '#f6efe3', vig: '246,239,227', text: '#2b2118', cap: '#2b2118', sub: '#5a4a3a', muted: '#7d6c5c', band: 'rgba(246,239,227,.95)', line: '#d8ccb8', halo: '#f6efe3', pill: 'rgba(43,33,24,.85)', grid: '#d8ccb8', axis: '#7d6c5c', pinBg: '#2b2118', pinFg: '#ffffff', vigA: .95, tint: '#c9924e', tintA: .4, sat: .7 },
-    wald:  { map: 'https://tiles.openfreemap.org/styles/liberty', accent: '#2f6b46', bg: '#eef1e9', vig: '238,241,233', text: '#1b2a1f', cap: '#1b2a1f', sub: '#42553f', muted: '#6c7d66', band: 'rgba(238,241,233,.95)', line: '#ccd6c2', halo: '#eef1e9', pill: 'rgba(27,42,31,.85)', grid: '#ccd6c2', axis: '#6c7d66', pinBg: '#1b2a1f', pinFg: '#ffffff', vigA: .95, tint: '#7d9a5e', tintA: .35, sat: .72 },
-    kohle: { map: 'https://tiles.openfreemap.org/styles/dark', accent: '#f0a830', bg: '#14100d', vig: '20,16,13', text: '#f7f2ea', cap: '#efe7db', sub: '#c3b6a4', muted: '#948674', band: 'rgba(10,8,6,.88)', line: '#3a3128', halo: '#14100d', pill: 'rgba(20,16,13,.85)', grid: '#3a3128', axis: '#948674', pinBg: '#f7f2ea', pinFg: '#14100d', vigA: .92, tint: '#7a5a2e', tintA: .35, sat: .72 },
-    blaupause: { map: 'https://tiles.openfreemap.org/styles/dark', accent: '#4fc3f7', bg: '#0b1b2b', vig: '11,27,43', text: '#eaf6ff', cap: '#dbecf8', sub: '#a8c4d8', muted: '#7e9bb2', band: 'rgba(5,15,25,.88)', line: '#1f3a52', halo: '#0b1b2b', pill: 'rgba(11,27,43,.85)', grid: '#1f3a52', axis: '#7e9bb2', pinBg: '#eaf6ff', pinFg: '#0b1b2b', vigA: .9, tint: '#1b4a6e', tintA: .4, sat: .68 },
+    wald:  { map: 'https://tiles.openfreemap.org/styles/liberty', water: '#a3c4c9', accent: '#2f6b46', bg: '#eef1e9', vig: '238,241,233', text: '#1b2a1f', cap: '#1b2a1f', sub: '#42553f', muted: '#6c7d66', band: 'rgba(238,241,233,.95)', line: '#ccd6c2', halo: '#eef1e9', pill: 'rgba(27,42,31,.85)', grid: '#ccd6c2', axis: '#6c7d66', pinBg: '#1b2a1f', pinFg: '#ffffff', vigA: .95, tint: '#7d9a5e', tintA: .35, sat: .72 },
+    kohle: { map: 'https://tiles.openfreemap.org/styles/dark', land: '#2a2018', water: '#14100d', accent: '#f0a830', bg: '#14100d', vig: '20,16,13', text: '#f7f2ea', cap: '#efe7db', sub: '#c3b6a4', muted: '#948674', band: 'rgba(10,8,6,.88)', line: '#3a3128', halo: '#14100d', pill: 'rgba(20,16,13,.85)', grid: '#3a3128', axis: '#948674', pinBg: '#f7f2ea', pinFg: '#14100d', vigA: .92, tint: '#7a5a2e', tintA: .35, sat: .72 },
+    blaupause: { map: 'https://tiles.openfreemap.org/styles/dark', land: '#12304a', water: '#0b1b2b', accent: '#4fc3f7', bg: '#0b1b2b', vig: '11,27,43', text: '#eaf6ff', cap: '#dbecf8', sub: '#a8c4d8', muted: '#7e9bb2', band: 'rgba(5,15,25,.88)', line: '#1f3a52', halo: '#0b1b2b', pill: 'rgba(11,27,43,.85)', grid: '#1f3a52', axis: '#7e9bb2', pinBg: '#eaf6ff', pinFg: '#0b1b2b', vigA: .9, tint: '#1b4a6e', tintA: .4, sat: .68 },
     mono:  { map: 'https://tiles.openfreemap.org/styles/positron', accent: '#141414', bg: '#ffffff', vig: '255,255,255', text: '#141414', cap: '#141414', sub: '#3d3d3d', muted: '#6f6f6f', band: 'rgba(255,255,255,.96)', line: '#dcdcdc', halo: '#ffffff', pill: 'rgba(20,20,20,.85)', grid: '#e4e4e4', axis: '#6f6f6f', pinBg: '#141414', pinFg: '#ffffff', vigA: .96, tint: '#000000', tintA: .06, sat: .08 },
     tusche: { map: INK_STYLE, ink: true, font: 'garamond', accent: INK, inkLine: INK_SOFT, bg: '#ffffff', vig: '255,255,255', text: INK, cap: INK, sub: '#4a3f33', muted: '#6f6558', band: 'rgba(255,255,255,.96)', line: '#cfc8bc', halo: '#ffffff', pill: 'rgba(43,33,24,.85)', grid: '#e4dfd5', axis: '#7a7064', pinBg: INK, pinFg: '#ffffff', vigA: .55, tint: '#3a2e22', tintA: .12, sat: .08 },
     sand:  { map: 'https://tiles.openfreemap.org/styles/bright', accent: '#8a9a5b', bg: '#efe7d8', vig: '239,231,216', text: '#33301f', cap: '#33301f', sub: '#5c563d', muted: '#857e62', band: 'rgba(239,231,216,.95)', line: '#d6cbb3', halo: '#efe7d8', pill: 'rgba(51,48,31,.85)', grid: '#d6cbb3', axis: '#857e62', pinBg: '#33301f', pinFg: '#ffffff', vigA: .95, tint: '#b9a877', tintA: .35, sat: .74 },
@@ -773,8 +780,8 @@ main { position:relative; overflow:hidden; background:#08111a; }
     kohle:     { name: 'Kohle',     desc: 'dunkle Karte, Bernsteingelb' },
     blaupause: { name: 'Blaupause', desc: 'dunkle Karte, Cyan – technisch' },
     hell:      { name: 'Hell',      desc: 'helle Karte, Rot' },
-    retro:     { name: 'Retro',     desc: 'bunte Karte, Ziegel' },
-    sand:      { name: 'Sand',      desc: 'bunte Karte, Salbei' },
+    retro:     { name: 'Retro',     desc: 'warme Karte, Ziegel' },
+    sand:      { name: 'Sand',      desc: 'warme Karte, Salbei' },
     wald:      { name: 'Wald',      desc: 'helle Karte, Tannengrün' },
     mono:      { name: 'Mono',      desc: 'helle Karte, Schwarzweiß – Farbabstimmung zieht die Fotos nach Grau' },
     tusche:    { name: 'Tusche',    desc: 'weißes Blatt, Tuschelinien wie eine gezeichnete Reisekarte – Fotos in Sepia' },
@@ -857,12 +864,15 @@ main { position:relative; overflow:hidden; background:#08111a; }
   function gradeVals() { const g = (state.grade ?? 0) / 100; return { sat: 1 - (1 - (T.sat ?? .8)) * g, tint: T.tint || '#000', ta: (T.tintA ?? .3) * g, con: 1 + .06 * g }; }
   function applyGrade() { const v = gradeVals(); const st = stage.style; st.setProperty('--gsat', v.sat); st.setProperty('--gtint', v.tint); st.setProperty('--gta', v.ta); st.setProperty('--gcon', v.con); $('#gradeval').textContent = (state.grade ?? 0) + ' %'; }
   const vigA = () => state.vigA ?? (T.vigA ?? .9);
+  // Schatten der Fotos: auf hellem Papier leicht und bräunlich, auf dunklem kräftiger
+  const SHADOW = () => isDarkTheme() ? [14, 34, 'rgba(0,0,0,.5)'] : [9, 24, 'rgba(43,33,24,.3)'];
+  const starFg = () => [1, 3, 5].reduce((a, i, k) => a + parseInt(T.accent.slice(i, i + 2), 16) * [.21, .72, .07][k], 0) > 140 ? '#14100d' : '#ffffff';   // Schrift auf der Akzentfarbe
   function applyTheme(name) {
     const prev = T; T = THEMES[name] || THEMES.nacht; state.theme = name; $('#theme').value = name; syncPickers();
     if ($('#vigaval')) setTimeout(vigLabel, 0);
     stage.classList.toggle('ink', !!T.ink); stage.style.setProperty('--pinkl', T.inkLine || T.accent);
-    const st = stage.style; st.setProperty('--pa', T.accent); st.setProperty('--pvigA', vigA()); applyGrade(); st.setProperty('--pbg', T.bg); st.setProperty('--pvig', T.vig); st.setProperty('--ptext', T.text); st.setProperty('--pcap', T.cap); st.setProperty('--psub', T.sub); st.setProperty('--pmuted', T.muted); st.setProperty('--pband', T.band); st.setProperty('--pline', T.line); st.setProperty('--phalo', T.halo); st.setProperty('--ppill', T.pill);
-    if (map && prev.map !== T.map) { fallback = false; map.setStyle(T.map); map.once('styledata', () => setTimeout(() => { addRouteLayers(); terrainLayer(); peakLayer(); }, 300)); }
+    const st = stage.style; st.setProperty('--pa', T.accent); st.setProperty('--psh', `0 ${SHADOW()[0]}px ${SHADOW()[1]}px var(--psp, 0px) ${SHADOW()[2]}`); st.setProperty('--pstar', starFg()); st.setProperty('--pvigA', vigA()); applyGrade(); st.setProperty('--pbg', T.bg); st.setProperty('--pvig', T.vig); st.setProperty('--ptext', T.text); st.setProperty('--pcap', T.cap); st.setProperty('--psub', T.sub); st.setProperty('--pmuted', T.muted); st.setProperty('--pband', T.band); st.setProperty('--pline', T.line); st.setProperty('--phalo', T.halo); st.setProperty('--ppill', T.pill);
+    if (map && prev.map !== T.map) { fallback = false; neuerStil = true; map.setStyle(T.map); }   // Route, Relief und Gipfel ergänzt initMap(), sobald der Stil da ist
     else if (map && map.getSource && map.getSource('route')) addRouteLayers();
     render();
   }
@@ -872,15 +882,24 @@ main { position:relative; overflow:hidden; background:#08111a; }
   $('#theme').addEventListener('change', e => { pickTheme(e.target.value); if (map && map.isStyleLoaded()) { terrainLayer(); peakLayer(); } });
 
   // ------------------------------------------------------------ Karte
-  let map = null, fallback = false;
+  let map = null, fallback = false, neuerStil = false;   // neuerStil: gewählt, aber noch nicht angekommen
+  // Größte Kartenfläche je Seite: MapLibre begrenzt von sich aus auf 4096 px, das reicht nicht einmal für A3 in 300 dpi.
+  // Was die Grafikkarte nicht schafft, nimmt MapLibre selbst zurück; Handys und Tablets bleiben beim alten Wert (Speicher).
+  const MAPMAX = matchMedia('(pointer: fine)').matches ? 16384 : 4096;
   function initMap() {
-    map = new maplibregl.Map({ container: 'map', style: T.map, center: [11.5, 51.5], zoom: 6, attributionControl: true, preserveDrawingBuffer: true, interactive: true, pitchWithRotate: false, dragRotate: false, touchZoomRotate: false });
+    map = new maplibregl.Map({ container: 'map', style: T.map, center: [11.5, 51.5], zoom: 6, attributionControl: { compact: true }, maxCanvasSize: [MAPMAX, MAPMAX], preserveDrawingBuffer: true, interactive: true, pitchWithRotate: false, dragRotate: false, touchZoomRotate: false });
+    map.once('load', () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));   // eingeklappt: die Quellen stehen auf dem Poster selbst (#credit)
     map.on('load', () => { addRouteLayers(); if (state.stages.length) fitRoute(); }); map.on('click', mapClickSetPos);
     map.on('mousemove', e => { if (!setPosFor || !state.stages.length) return; const [la, lo] = nearestOnRoute(e.lngLat.lat, e.lngLat.lng); const d = distOf(la, lo); if (d != null) hoverProfile(d, false); });
-    map.on('mouseout', () => { if (setPosFor) clearHover(); }); map.on('moveend', () => { if (!layouting) scheduleAuto('map'); });
+    map.on('mouseout', () => { if (setPosFor) clearHover(); }); 
+    // moveend kommt auch, wenn nur die Kartengröße neu gesetzt wird (Export, Ansichtszoom, Fenster). Dann hat sich nichts bewegt, und die Fotos bleiben liegen
+    let lage = ''; map.on('moveend', () => { const c = map.getCenter(), neu = [c.lng, c.lat, map.getZoom()].map(v => v.toFixed(6)).join(); if (neu !== lage && !layouting) scheduleAuto('map'); lage = neu; autosave(); });
+    // Ein neuer Kartenstil wirft die eigenen Ebenen weg, bei langsamem Netz erst Sekunden nach dem Wechsel. Deshalb hier nachsehen, ob sie fehlen
+    map.on('styledata', () => { if (!map.getSource('route')) setTimeout(() => { if (map.getSource('route') || !map.getStyle()) return; neuerStil = false; calmMap(); addRouteLayers(); }); });
     window.__map = map;   // für Tests
     map.on('idle', () => titleBlocker()); map.on('load', () => titleBlocker());
-    map.on('move', () => { renderPins(); renderPlaces(); titleBlocker(); const z = map.getZoom(); $('#mapzoomsl').value = z; $('#mzval').textContent = z.toFixed(1); });
+    map.on('moveend', () => { titleBlocker(); const r = map.getSource('route'); if (r && Math.abs(map.getZoom() - routeGeo.z) > .04) r.setData(routeGeo()); });
+    map.on('move', () => { renderPins(); renderPlaces(); const z = map.getZoom(); $('#mapzoomsl').value = z; $('#mzval').textContent = z.toFixed(1); });
     $('#mapzoomsl').addEventListener('input', e => map.setZoom(+e.target.value));
     // ausdrücklicher Klick schlägt die gespeicherte Ansicht immer
     $('#mapfit').addEventListener('click', e => { e.preventDefault(); keepView = false; fitRoute(); });
@@ -889,14 +908,26 @@ main { position:relative; overflow:hidden; background:#08111a; }
     let srcT = 0;   // sourcedata feuert beim Pannen/Zoomen laufend – gebündelt auswerten
     map.on('sourcedata', e => { if (!e.isSourceLoaded) return; clearTimeout(srcT); srcT = setTimeout(() => { if (fillPlaceNames()) render(); }, 400); });
     map.on('error', e => {
-      const msg = e?.error?.message || '';
-      if (!fallback && !map.isStyleLoaded() && /fetch|style|network|load/i.test(msg)) { fallback = true; say('Kartenstil nicht erreichbar (offline?) – Route wird ohne Karte gezeigt.', 'err'); map.setStyle({ version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': T.bg } }] }); map.once('styledata', () => setTimeout(addRouteLayers, 200)); }
-      else if (e?.sourceId === 'dem') { if (!demWarned) { demWarned = true; say('Höhendaten für das Geländerelief nicht erreichbar – Relief bleibt aus, die Karte funktioniert normal.', 'warn'); } }
+      const msg = e?.error?.message || ''; if (!e?.sourceId) neuerStil = false;
+      if (e?.sourceId === 'dem') { if (!demWarned) { demWarned = true; say('Höhendaten für das Geländerelief nicht erreichbar – Relief bleibt aus, die Karte funktioniert normal.', 'warn'); } }
+      // Ersatzkarte nur, wenn der Stil selbst fehlt. Fehler einzelner Kacheln tragen eine sourceId – sie dürfen nicht die ganze Karte kosten.
+      else if (!fallback && !e?.sourceId && !map.getStyle()) { fallback = true; say('Kartenstil nicht erreichbar (offline?) – Route wird ohne Karte gezeigt.', 'err'); map.setStyle({ version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': T.bg } }] }); map.once('styledata', () => setTimeout(addRouteLayers, 200)); }
       else if (/fetch/i.test(msg)) say('Kartenkacheln nicht erreichbar – Internetverbindung?', 'err');
     });
   }
-  function routeGeo() {
-    return { type: 'FeatureCollection', features: state.stages.map(s => ({ type: 'Feature', properties: { name: s.name }, geometry: { type: 'LineString', coordinates: s.points.map(p => [p[1], p[0]]) } })) };
+  // Routenlinie fürs Poster: gleichmäßig alle 1,5 px abgetastet und leicht geglättet (rund 2 px). GPS-Zittern und Abstecher, die schmaler
+  // sind als die Linie, würden sonst als Beulen und Ecken gedruckt. Kennzahlen, Profil und Fotos rechnen weiter mit den Originalpunkten.
+  const lineCache = new WeakMap();
+  function routeLine(st) {
+    const pts = st.points, z = Math.round(map.getZoom() * 20) / 20, c = lineCache.get(pts); if (c && c.z === z) return c.l;
+    const ds = 1.5 * 78271.5 * Math.cos(pts[0][0] * d2r) / 2 ** z, roh = []; let d = 0;   // Meter je 1,5 px bei dieser Zoomstufe
+    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], s = hav(a, b); if (!s) continue; for (; d < s; d += ds) roh.push([a[1] + (b[1] - a[1]) * d / s, a[0] + (b[0] - a[0]) * d / s]); d -= s; }
+    roh.push([pts.at(-1)[1], pts.at(-1)[0]]);
+    const l = roh.map((_, i) => { const w = Math.min(4, i, roh.length - 1 - i); let x = 0, y = 0, n = 0; for (let k = -w; k <= w; k++) { const g = Math.exp(-k * k / 4.5); x += g * roh[i + k][0]; y += g * roh[i + k][1]; n += g; } return [x / n, y / n]; });   // Start und Ziel bleiben stehen
+    lineCache.set(pts, { z, l }); return l;
+  }
+  function routeGeo() { routeGeo.z = map.getZoom();
+    return { type: 'FeatureCollection', features: state.stages.map(s => ({ type: 'Feature', properties: { name: s.name }, geometry: { type: 'LineString', coordinates: routeLine(s) } })) };
   }
   // Übernachtung: liegt zwischen dem Ende der einen und dem Start der nächsten Etappe. Sind beide nah beieinander
   // (Aufzeichnung am Quartier gestoppt und wieder gestartet), ist der Mittelpunkt der richtige Ort – sonst sitzt der
@@ -999,26 +1030,68 @@ main { position:relative; overflow:hidden; background:#08111a; }
     try { for (const l of ['transfer', 'transfer-halo']) if (map.getLayer(l)) map.setFilter(l, null); } catch (e) {}
     transferLayers();
   }
-  function calmMap() { try { for (const l of map.getStyle().layers || []) if (/poi|housenum|transit|aeroway_label|airport/i.test(l.id) && l.type === 'symbol') map.setLayoutProperty(l.id, 'visibility', 'none'); } catch (e) {} }
-  // Kollisionsflächen: Titelblock, Ortsnamen (Start/Ziel/Übernachtung) und Nummern-Pins als unsichtbare Symbole –
-  // MapLibre blendet Kartenbeschriftungen aus, die damit kollidieren (z. B. „Halle (Saale)“ der Karte neben unserem Ziel-Label)
+  // Karte dem Poster unterordnen: Flächen, Straßen und Schrift in den Farben des Stils, keine Straßennummern und Einrichtungen –
+  // so bleibt die Route die einzige kräftige Linie. Ortsnamen dürfen um ihren Punkt wandern (und weichen damit Route und Fotos
+  // aus, siehe titleBlocker); Namen, die das Poster selbst setzt, lässt die Karte weg.
+  const mix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((x, i) => Math.round(x + (B[i] - x) * t).toString(16).padStart(2, '0')).join(''); };
+  const firstLabel = () => map.getStyle().layers.find(l => l.type === 'symbol' && !/one_?way/.test(l.id))?.id;
+  function calmMap() {
+    if (T.ink || !map.getStyle()) return;
+    const names = shownPlaces().map(p => p.text).filter(Boolean), sig = state.theme + '|' + names.join('|');
+    if (map.getLayer('veil') && map.__calm === sig) return; map.__calm = sig;   // nach einem Stilwechsel fehlt der Schleier
+    const dark = isDarkTheme(), hell = t => mix(T.land, '#ffffff', t), ton = t => mix(T.bg, T.text, t), paint = (id, o) => { for (const k in o) map.setPaintProperty(id, k, o[k]); };
+    if (!map.getLayer('veil')) map.addLayer({ id: 'veil', type: 'background', paint: { 'background-opacity': 0 } }, firstLabel());
+    for (const { id, type, filter } of map.getStyle().layers) {
+      if (/^(veil|hillshade|title-block|peaks|route|transfer|pts)/.test(id)) continue;
+      if (type === 'symbol') {
+        // Die Kartenstile schreiben englische Namen (Copenhagen, Munich). Hier: Länder, Gewässer und weithin bekannte Städte (Rang bis 6: Kopenhagen, Prag)
+        // deutsch, alle anderen Orte wie auf dem Ortsschild
+        if (/^(water|label|place)/.test(id)) { const ort = ['coalesce', ['get', 'name:latin'], ['get', 'name']], de = ['coalesce', ['get', 'name:de'], ort];
+          map.setLayoutProperty(id, 'text-field', /^water|state|country|continent/.test(id) ? de : ['case', ['<=', ['coalesce', ['get', 'rank'], 99], 6], de, ort]); }
+        if (/^water/.test(id)) { if (dark) paint(id, { 'text-color': T.muted, 'text-halo-color': T.water }); continue; }
+        if (!/^(label|place)_/.test(id)) { map.setLayoutProperty(id, 'visibility', 'none'); continue; }
+        paint(id, { 'text-color': dark ? T.muted : T.sub, 'text-halo-color': T.halo, 'text-halo-width': 1.3 });
+        if (/country|state|continent/.test(id)) continue;
+        // Acht Plätze dicht am Ortspunkt, dann acht weiter weg: so behalten auch Städte direkt an der Route ihren Namen, der Punkt darf dabei unter der Linie liegen
+        const ring = [.45, 1.15].flatMap(r => { const s = r * .7; return ['bottom', [0, -r], 'left', [r, 0], 'right', [-r, 0], 'top', [0, r], 'bottom-left', [s, -s], 'bottom-right', [-s, -s], 'top-left', [s, s], 'top-right', [-s, s]]; });
+        for (const [k, v] of [['text-variable-anchor-offset', ring], ['text-justify', 'auto'], ['icon-allow-overlap', true]]) map.setLayoutProperty(id, k, v);
+        const own = ['any', ...['name', 'name:de', 'name:latin', 'name_en'].map(k => ['in', ['coalesce', ['get', k], ''], ['literal', names]])], base = filter?.[1]?.[1]?.[0] === 'any' ? filter[2] : filter;
+        map.setFilter(id, ['all', ['!', own], ...(base ? [base] : [])]); continue; }
+      if (/boundary/.test(id) && !JSON.stringify(filter || '').includes('maritime')) map.setFilter(id, ['all', ['!=', ['get', 'maritime'], 1], ...(filter ? [filter] : [])]);   // Seegrenzen sähen im Wasser wie Straßen aus
+      if (dark) {
+        const c = /water/.test(id) ? T.water : /casing/.test(id) ? T.land : /boundary/.test(id) ? hell(.22) : /motorway/.test(id) ? hell(.2) : /major/.test(id) ? hell(.13) : /highway|road|rail|aeroway/.test(id) ? hell(.08) : /residential|building/.test(id) ? hell(.05) : /wood|park|cover/.test(id) ? mix(T.land, T.water, .3) : T.land;
+        if (type === 'fill') paint(id, { 'fill-pattern': undefined, 'fill-color': c }); else paint(id, { [type + '-color']: c });
+      } else if (T.water && /^water/.test(id)) paint(id, { [type + '-color']: T.water });   // das Wasser dieser Karte ist lila
+      else if (type === 'line' && /^(highway|bridge|tunnel|road)/.test(id))
+        paint(id, { 'line-color': ton(/casing/.test(id) ? .05 : /motorway|trunk/.test(id) ? .34 : /primary|major/.test(id) ? .24 : /secondary|tertiary/.test(id) ? .16 : .1) }); }
+    paint('veil', { 'background-color': T.bg, 'background-opacity': dark ? 0 : .3 });
+  }
+  // Kollisionsflächen als unsichtbare Symbole: Titelblock, Ortsnamen, Nummern-Pins, Fotos, Profilband, der dichte Teil des
+  // Titelverlaufs und die Route. MapLibre rückt Kartenbeschriftungen daneben oder lässt sie weg, statt sie halb zu verdecken.
+  const placeBox = el => [el.offsetLeft, el.offsetTop - el.offsetHeight / 2, el.offsetWidth, el.offsetHeight];   // .place ist per CSS um die halbe Höhe nach oben verschoben
   function titleBlocker() {
-    if (!map || !map.isStyleLoaded()) return;
-    const rects = []; const t = $('#title'), st = $('#stats');
+    if (!map || !map.isStyleLoaded() || drag) return;   // beim Ziehen eines Fotos nicht: jedes setData zeichnet die ganze Karte neu
+    calmMap(); const rects = []; const t = $('#title'), st = $('#stats');
     if (t && t.offsetWidth) { const x0 = t.offsetLeft - 12, y0 = t.offsetTop - 8, x1 = Math.max(t.offsetLeft + t.offsetWidth, st ? st.offsetLeft + st.offsetWidth : 0) + 12, y1 = (st && st.offsetHeight ? st.offsetTop + st.offsetHeight : t.offsetTop + t.offsetHeight) + 8; rects.push([x0, y0, x1, y1]); }
-    placesEl.querySelectorAll('.place').forEach(el => { if (el.offsetWidth) rects.push([el.offsetLeft - 6, el.offsetTop - 4, el.offsetLeft + el.offsetWidth + 6, el.offsetTop + el.offsetHeight + 4]); });
+    placesEl.querySelectorAll('.place').forEach(el => { if (!el.offsetWidth) return; const [x, y, w, h] = placeBox(el); rects.push([x - 6, y - 4, x + w + 6, y + h + 4]); });
     pinsEl.querySelectorAll('.pin').forEach(el => { const w = el.offsetWidth || 26, h = el.offsetHeight || 26, cx = parseFloat(el.style.left), cy = parseFloat(el.style.top); rects.push([cx - w / 2 - 4, cy - h / 2 - 4, cx + w / 2 + 4, cy + h / 2 + 4]); });
-    const feats = []; const sizes = new Set();
-    for (const [x0, y0, x1, y1] of rects) { const w = Math.max(4, Math.round((x1 - x0) / 4) * 4), h = Math.max(4, Math.round((y1 - y0) / 4) * 4); const img = `blk-${w}x${h}`; sizes.add(img);
-      const c = map.unproject([(x0 + x1) / 2, (y0 + y1) / 2]); feats.push({ type: 'Feature', properties: { img }, geometry: { type: 'Point', coordinates: [c.lng, c.lat] } }); }
-    for (const img of sizes) if (!map.hasImage(img)) { const [w, h] = img.slice(4).split('x').map(Number); try { map.addImage(img, { width: w, height: h, data: new Uint8Array(w * h * 4) }); } catch (e) {} }
+    const mt = matPx() + 3; for (const p of state.photos) rects.push([p.x - mt, p.y - mt, p.x + p.w + mt, p.y + p.h + mt]);
+    const cr = $('#credit'); if (cr.offsetWidth) rects.push([cr.offsetLeft - 3, cr.offsetTop - 3, cr.offsetLeft + cr.offsetWidth + 3, cr.offsetTop + cr.offsetHeight + 3]);
+    if (!T.ink) { const A = vigA(), vigH = parseFloat(stage.style.getPropertyValue('--vigH')) || 480;
+      if (A > .45) rects.push([0, 0, CW, vigH * (.45 + .55 * (1 - .35 / (.8 * A)))]);   // bis hierher deckt der Verlauf mehr als 35 %
+      if (BH()) rects.push([0, CH - BH() - 26, CW, CH]); }
+    rects.push([0, 0, 6, CH], [CW - 6, 0, CW, CH], [0, CH - 6, CW, CH]);   // was in den Randstreifen ragt, wäre angeschnitten
+    { let x = -99, y = -99; for (const l of [...state.stages.map(routeLine), ...(state.transfers || []).map(t => transferArc(t, 64))]) for (const c of l) { const q = map.project(c); if (Math.hypot(q.x - x, q.y - y) < 12) continue; x = q.x; y = q.y; if (x > -20 && y > -20 && x < CW + 20 && y < CH + 20) rects.push([x - 6, y - 6, x + 6, y + 6]); } }
+    const feats = rects.map(([x0, y0, x1, y1]) => { const c = map.unproject([(x0 + x1) / 2, (y0 + y1) / 2]), w = Math.round((x1 - x0) / 2), h = Math.round((y1 - y0) / 2);
+      return { type: 'Feature', properties: { pad: [h, w, h, w] }, geometry: { type: 'Point', coordinates: [+c.lng.toFixed(5), +c.lat.toFixed(5)] } }; });
+    if (!map.hasImage('blk')) map.addImage('blk', { width: 1, height: 1, data: new Uint8Array(4) });
     const data = { type: 'FeatureCollection', features: feats }; const sig = JSON.stringify(feats);
     if (map.__blockSig === sig && map.getSource('title-block')) return; map.__blockSig = sig;
     if (map.getSource('title-block')) map.getSource('title-block').setData(data);
-    else { map.addSource('title-block', { type: 'geojson', data }); map.addLayer({ id: 'title-block', type: 'symbol', source: 'title-block', layout: { 'icon-image': ['get', 'img'], 'icon-allow-overlap': true, 'icon-ignore-placement': false, 'icon-pitch-alignment': 'viewport', 'icon-rotation-alignment': 'viewport' } }); }
+    else { map.addSource('title-block', { type: 'geojson', data }); map.addLayer({ id: 'title-block', type: 'symbol', source: 'title-block', layout: { 'icon-image': 'blk', 'icon-padding': ['get', 'pad'], 'icon-allow-overlap': true, 'icon-ignore-placement': false, 'icon-pitch-alignment': 'viewport', 'icon-rotation-alignment': 'viewport' } }); }
   }
   function addRouteLayers() {
-    calmMap(); titleBlocker();
+    titleBlocker();
     if (map.getSource('route')) { map.getSource('route').setData(routeGeo()); map.getSource('pts').setData(nightsGeo()); map.setPaintProperty('route', 'line-color', T.accent); map.setPaintProperty('route-halo', 'line-color', T.halo); map.setPaintProperty('pts-end', 'circle-color', T.bg); map.setPaintProperty('pts-end', 'circle-stroke-color', T.accent); map.setPaintProperty('pts-night', 'circle-color', T.accent); map.setPaintProperty('pts-night', 'circle-stroke-color', T.halo); transferLayers(); return; }
     map.addSource('route', { type: 'geojson', data: routeGeo() });
     map.addSource('pts', { type: 'geojson', data: nightsGeo() });
@@ -1028,7 +1101,11 @@ main { position:relative; overflow:hidden; background:#08111a; }
     map.addLayer({ id: 'pts-night', type: 'circle', source: 'pts', filter: ['==', ['get', 'kind'], 'night'], paint: { 'circle-radius': 9.5, 'circle-color': T.accent, 'circle-stroke-color': T.halo, 'circle-stroke-width': 3.5 } });
     map.addLayer({ id: 'pts-night2', type: 'circle', source: 'pts', filter: ['==', ['get', 'kind'], 'night'], paint: { 'circle-radius': 3.4, 'circle-color': '#fff' } });
     transferLayers(); terrainLayer(); peakLayer();
+    // Gipfel über die Route, auch wenn sie zuerst da waren. Die unsichtbaren Sperrflächen bleiben ganz oben: Was oben liegt, wird zuerst gesetzt, Gipfelnamen weichen also aus
+    for (const id of ['peaks', 'title-block']) if (map.getLayer(id)) map.moveLayer(id);
   }
+  // Quellenangabe auf dem Poster. OpenStreetMap verlangt im Druck die ausgeschriebene Adresse (Attribution Guidelines, „printed maps“).
+  const credit = () => 'Karte © OpenMapTiles · Daten © OpenStreetMap, openstreetmap.org/copyright' + (state.terrain || (T.ink && state.inkHills !== false) ? ' · Relief: Mapzen, Copernicus EU-DEM' : '');
   // Geländeschummerung aus freien Höhenkacheln (AWS Open Data, terrarium-Kodierung) – nur wenn eingeschaltet
   // dunkles Thema? – aus der Helligkeit der Posterfarbe abgeleitet (die Themes führen kein eigenes Flag)
   const isDarkTheme = () => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(T.bg || ''); if (!m) return false;
@@ -1047,7 +1124,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
       'hillshade-shadow-color': dark ? `rgba(0,0,0,${(.55 * rel + .25).toFixed(2)})` : `rgba(74,53,32,${(.5 * rel + .2).toFixed(2)})`,
       'hillshade-highlight-color': dark ? `rgba(180,200,220,${(.25 * rel).toFixed(2)})` : `rgba(255,248,235,${(.45 * rel + .15).toFixed(2)})`,
       'hillshade-accent-color': dark ? 'rgba(30,40,50,.4)' : 'rgba(107,83,54,.35)' };
-    if (!map.getLayer('hillshade')) { const before = map.getLayer('route-halo') ? 'route-halo' : undefined;
+    if (!map.getLayer('hillshade')) { const before = (T.ink ? null : firstLabel()) || (map.getLayer('route-halo') ? 'route-halo' : undefined);   // unter die Schrift
       map.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem', paint }, before); }
     else for (const k in paint) map.setPaintProperty('hillshade', k, paint[k]);
   }
@@ -1071,8 +1148,8 @@ main { position:relative; overflow:hidden; background:#08111a; }
     else map.getSource('peaks').setData(peaksGeo());
     if (!map.getLayer('peaks')) map.addLayer({ id: 'peaks', type: 'symbol', source: 'peaks',
       layout: Object.assign({ 'icon-image': 'peak-tri', 'icon-size': .8, 'icon-anchor': 'bottom', 'icon-offset': [0, 4], 'icon-allow-overlap': true },
-        hasGlyphs() ? { 'text-field': ['get', 'label'], 'text-font': styleFont(), 'text-size': 12, 'text-offset': [0, .45], 'text-anchor': 'top', 'text-line-height': 1.15, 'text-allow-overlap': false } : {}),
-      paint: { 'text-color': T.cap || '#1c1a12', 'text-halo-color': T.halo || '#fff', 'text-halo-width': 1.6 } });
+        hasGlyphs() ? { 'text-field': ['get', 'label'], 'text-font': styleFont(), 'text-size': 12, 'text-variable-anchor-offset': ['top', [0, .45], 'right', [-.9, -.4], 'left', [.9, -.4], 'bottom', [0, -1.3]], 'text-justify': 'auto', 'text-line-height': 1.15, 'text-allow-overlap': false } : {}),
+      paint: { 'text-color': T.cap || '#1c1a12', 'text-halo-color': T.halo || '#fff', 'text-halo-width': 1.6 } }, map.getLayer('title-block') ? 'title-block' : undefined);
     else { map.setPaintProperty('peaks', 'text-color', T.cap || '#1c1a12'); map.setPaintProperty('peaks', 'text-halo-color', T.halo || '#fff'); }
   }
   let keepView = false;   // true = die Ansicht stammt aus einem geladenen Projekt und wird nicht automatisch neu eingepasst
@@ -1081,7 +1158,8 @@ main { position:relative; overflow:hidden; background:#08111a; }
     const pts = state.stages.flatMap(s => s.points); if (!pts.length) return;
     const b = new maplibregl.LngLatBounds(); pts.forEach(p => b.extend([p[1], p[0]]));
     for (const t of state.transfers || []) for (const c of transferArc(t, 16)) b.extend(c);   // Anreise gehört mit ins Bild
-    map.fitBounds(b, { padding: { top: 360, bottom: 40 + BH(), left: 80, right: 80 }, duration: 0 });
+    const titel = Math.max(...['#title', '#stats'].map(q => $(q).offsetTop + $(q).offsetHeight));   // langer Titel oder große Schrift: Route und oberster Ortsname beginnen erst darunter
+    map.fitBounds(b, { padding: { top: Math.max(360, Math.min(titel + 24 + 28 * TS(), CH * .6)), bottom: 40 + BH(), left: 80, right: 80 }, duration: 0 });
     state.fitZoom = map.getZoom();   // Bezugsgröße: so weit darf die Automatik höchstens herauszoomen (siehe autoLayout)
   }
   $('#mapbtn').addEventListener('click', () => { const on = $('#map').classList.toggle('locked'); $('#mapbtn').classList.toggle('on', !on); stage.classList.toggle('mapmode', !on); });
@@ -1129,7 +1207,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
   let zoomTmr = null; const hiUrl = new Map();
   async function sharpen() {
     if (map && map.setPixelRatio) { const base = basePixelRatio ?? (basePixelRatio = map.getPixelRatio ? map.getPixelRatio() : window.devicePixelRatio);
-      try { map.setPixelRatio(Math.min(4, base * Math.max(1, viewZoom))); } catch (e) {} }
+      try { map.setPixelRatio(Math.min(4, 4096 / Math.max(CW, CH), base * Math.max(1, viewZoom))); } catch (e) {} }   // am Bildschirm reichen 4096 px, sonst ruckelt die Karte
     if (viewZoom < 1.4) return;
     let neu = false;
     for (const p of state.photos) { if (hiUrl.has(p.id)) continue;
@@ -1140,7 +1218,25 @@ main { position:relative; overflow:hidden; background:#08111a; }
   }
   function setFormat(f) { state.format = f; syncSeg(); const pp = PAPER[state.paper] || PAPER.A3, L = Math.round(1123 * pp[1] / pp[0]); CW = f === 'landscape' ? L : 1123; CH = f === 'landscape' ? 1123 : L;
     stage.style.setProperty('--ts', TS().toFixed(3)); stage.style.setProperty('--tt', TT().toFixed(3)); const px = paperPx(state.paper); $('#paperhint').textContent = `${f === 'landscape' ? px[1] + ' × ' + px[0] : px[0] + ' × ' + px[1]} px${isPx(state.paper) ? '' : ' (300 dpi)'} · Seitenverhältnis ${(pp[1] / pp[0]).toFixed(2)} · Texte ×${TS().toFixed(2)} / Titel ×${TT().toFixed(2)}`;
-    clampPhotos(); stage.style.width = CW + 'px'; stage.style.height = CH + 'px'; fit(); map && map.resize(); map && map.loaded() && fitRoute(); render(); scheduleAuto('format'); }
+    clampPhotos(); stage.style.width = CW + 'px'; stage.style.height = CH + 'px'; fit(); map && map.resize(); map && fitRoute(); render(); scheduleAuto('format'); }
+  // Jedes Seitenverhältnis behält seine eigene Anordnung samt Kartenausschnitt: Wer kurz „Quer“ ausprobiert, findet im Hochformat alles so wieder, wie es lag.
+  // Ein ähnliches Papierformat (A3, 30 × 40 …) übernimmt die Anordnung. Beim ersten Wechsel zwischen Hoch und Quer oder auf ein Bildschirmformat werden alle
+  // Fotos neu angeordnet, auch von Hand gesetzte und auch ohne Automatik: Sie lägen sonst auf Titel und Route und übereinander.
+  const formatArt = () => (isPx(state.paper) ? 'px' : '') + Math.round(Math.log(CW / CH) * 5);   // A3, A2, 30 × 45 … zählen als gleich
+  const formatGruppe = () => isPx(state.paper) ? formatArt() : state.format;
+  function wechselFormat(f, papier = state.paper) {
+    const alt = formatArt(), gruppe = formatGruppe(), c = map.getCenter(), tour = state.stages.map(s => Math.round(s.distance)).join();
+    state.lagen[alt] = { tour, karte: [c.lng, c.lat, map.getZoom(), state.fitZoom], fotos: state.photos.map(p => [p.id, p.x, p.y, p.w, p.h]) };
+    state.paper = papier; setFormat(f); if (formatArt() === alt) return;
+    const da = state.lagen[formatArt()]; if (da?.tour !== tour && formatGruppe() === gruppe) return;
+    if (da?.tour !== tour) { keepView = false; fitRoute(); }
+    clearTimeout(autoTimer);   // erst nach dem Einpassen, sonst ordnete die Automatik die losen Fotos gleich noch einmal an
+    if (da?.tour === tour) { const l = new Map(da.fotos.map(([id, ...r]) => [id, r.map(Number)])), [lng, lat, zoom, fz] = da.karte;
+      keepView = true; layouting = true; map.jumpTo({ center: [lng, lat], zoom }); layouting = false; state.fitZoom = fz;
+      for (const p of state.photos) if (l.has(p.id)) [p.x, p.y, p.w, p.h] = l.get(p.id);
+      clampPhotos(); render(); say('Anordnung für dieses Format wiederhergestellt.', 'ok'); if (state.photos.some(p => !l.has(p.id))) scheduleAuto('format'); }
+    else if (state.photos.length) { say('Fotos für dieses Format neu angeordnet. Im vorigen Format bleibt alles, wie es war.', 'ok'); autoLayout(new Set(state.photos.map(p => p.id)), { quiet: true }); }
+  }
   window.addEventListener('resize', fit);
   $('#zoomin').addEventListener('click', () => setZoom(viewZoom * 1.25));
   $('#zoomout').addEventListener('click', () => setZoom(viewZoom / 1.25));
@@ -1179,7 +1275,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     $('#panelgrip').querySelector('.tx').textContent = on ? 'Menü zeigen' : 'Menü';
     fit(); clampPhotos?.(); render();
   });
-  $('#format').addEventListener('change', e => { keepView = false; setFormat(e.target.value); });
+  $('#format').addEventListener('change', e => { keepView = false; wechselFormat(e.target.value); });
   // ---------- Druckservice: zentrale Konfiguration (Preise, Partner, Bestellweg). Solange kein Server steht, läuft die Bestellung per E-Mail mit angehängter Druckdatei.
   // ---------- Wandvorschau: Poster maßstabsgetreu in ein Raumfoto gerechnet
   let wallImg = null, wallSizeSel = null, wallSeq = 0, wallBusy = 0;
@@ -1260,7 +1356,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
   function loadRoom(room) {
     if (roomCache.has(room.id)) return roomCache.get(room.id);
     const p = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Raumfoto nicht ladbar')); im.src = room.src; });
-    roomCache.set(room.id, p); return p;
+    roomCache.set(room.id, p); p.catch(() => roomCache.delete(room.id)); return p;   // Fehlversuch nicht merken, sonst bleibt die Wand bis zum Neuladen leer
   }
   // Poster (dataURL) maßstabsgetreu ins Raumfoto rechnen -> Canvas
   async function photoScene(room, pw, ph, frame, posterUrl) {
@@ -1284,7 +1380,9 @@ main { position:relative; overflow:hidden; background:#08111a; }
       ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = Math.max(1, off * .2); ctx.stroke(); ctx.restore(); }
     // Poster
     if (posterUrl) { const pim = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = posterUrl; }).catch(() => null);
-      if (pim) { ctx.save(); quadPath(ctx, inner); ctx.clip(); warpImg(ctx, pim, P, 18); ctx.restore(); } }
+      // Anderes Seitenverhältnis als das gerenderte Blatt: nicht verzerren, sondern mit Rand in Posterfarbe einpassen
+      if (pim) { const f = pim.naturalWidth / pim.naturalHeight / (pw / ph), sx = Math.min(1, f), sy = Math.min(1, 1 / f);
+        ctx.save(); quadPath(ctx, inner); ctx.fillStyle = T.bg; ctx.fill(); ctx.clip(); warpImg(ctx, pim, (u, v) => P(.5 + (u - .5) * sx, .5 + (v - .5) * sy), 18); ctx.restore(); } }
     else { ctx.save(); quadPath(ctx, inner); ctx.fillStyle = '#f6efe3'; ctx.fill(); ctx.restore(); }
     if (!fw) { ctx.save(); quadPath(ctx, inner); ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = Math.max(.8, off * .12); ctx.stroke(); ctx.restore(); }
     // Licht und Schatten des Raums übernehmen
@@ -1332,7 +1430,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
   function drawWall() {
     const k = wallSizeSel.value, p = PAPER[k]; if (!p) return;
     const land = state.format === 'landscape', pw = (land ? p[1] : p[0]) / 10, ph = (land ? p[0] : p[1]) / 10;
-    const frame = $('#wallframe').value, tail = k !== state.paper ? ' „Größe übernehmen“ setzt die Papiergröße im Poster-Block.' : '';
+    const frame = $('#wallframe').value, tail = k !== state.paper ? ' „Größe übernehmen“ passt das Poster an dieses Format an.' : '';
     const room = ROOMS.find(r => r.id === $('#wallroom').value) || ROOMS[0]; const seq = ++wallSeq;
     if (!room) { $('#wallscene').innerHTML = '<div style="padding:40px;color:var(--muted);font-size:13px">Keine Szene hinterlegt – Raumfoto in rooms/ ablegen und mit calib.html einmessen.</div>'; $('#wallinfo').textContent = ''; return; }
     $('#wallinfo').textContent = `${room.name}: Poster ${pw} × ${ph} cm, maßstabsgetreu ins Foto gerechnet, Mitte auf 1,50 m Höhe.${room.note ? ' ' + room.note + '.' : ''}${tail}`;
@@ -1342,9 +1440,10 @@ main { position:relative; overflow:hidden; background:#08111a; }
   $('#wallbtn').addEventListener('click', openWall); $('#wallclose').addEventListener('click', () => { $('#wall').hidden = true; }); $('#wall').addEventListener('click', e => { if (e.target.id === 'wall') $('#wall').hidden = true; });
   ['wallsize', 'wallframe', 'wallroom'].forEach(id => $('#' + id).addEventListener('change', drawWall));
   // Stil und Ausrichtung wirken direkt auf das Poster – die Vorschau zeigt danach das neu gerenderte Blatt
-  $('#wallstyle').addEventListener('change', async e => { applyTheme(e.target.value); $('#theme').value = e.target.value; $('#wallinfo').textContent = 'Poster wird neu gerendert …'; await new Promise(r => setTimeout(r, 400)); await renderWallPoster(); drawWall(); });
-  $('#wallorient').addEventListener('change', async e => { setFormat(e.target.value); $('#format').value = e.target.value; $('#wallinfo').textContent = 'Poster wird neu gerendert …'; await new Promise(r => setTimeout(r, 500)); await renderWallPoster(); drawWall(); });
-  $('#walluse').addEventListener('click', () => { const k = wallSizeSel.value; if (PAPER[k] && k !== state.paper) { state.paper = k; $('#paper').value = k; setFormat(state.format); drawWall(); } });
+  const wallNeu = async () => { $('#wallinfo').textContent = 'Poster wird neu gerendert …'; await new Promise(r => setTimeout(r, 500)); await renderWallPoster(); drawWall(); };
+  $('#wallstyle').addEventListener('change', e => { pickTheme(e.target.value); wallNeu(); });
+  $('#wallorient').addEventListener('change', e => { keepView = false; wechselFormat(e.target.value); $('#format').value = e.target.value; wallNeu(); });
+  $('#walluse').addEventListener('click', () => { const k = wallSizeSel.value; if (PAPER[k] && k !== state.paper) { $('#paper').value = k; wechselFormat(state.format, k); wallNeu(); } });
   // ---------- Feedback: Formular ohne Login, Versand über Web3Forms (api.web3forms.com).
   // Access Key hier eintragen (kostenlos auf web3forms.com anfordern, geht an die dort hinterlegte Mailadresse).
   // Solange er leer ist, fällt der Dialog auf einen mailto-Link zurück.
@@ -1382,8 +1481,8 @@ main { position:relative; overflow:hidden; background:#08111a; }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#fbdlg').hidden) $('#fbdlg').hidden = true; });
   $('#helpbtn').addEventListener('click', () => { $('#help').hidden = false; }); $('#helpbtn2').addEventListener('click', () => { $('#help').hidden = false; }); $('#helpclose').addEventListener('click', () => { $('#help').hidden = true; }); $('#help').addEventListener('click', e => { if (e.target.id === 'help') $('#help').hidden = true; });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#help').hidden) $('#help').hidden = true; if (e.key === '?' && !e.target.isContentEditable && e.target.tagName !== 'INPUT') $('#help').hidden = !$('#help').hidden; });
-  $('#grade').addEventListener('input', e => { state.grade = +e.target.value; applyGrade(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#help').hidden) $('#help').hidden = true; if (e.key === '?' && !e.target.isContentEditable && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) $('#help').hidden = !$('#help').hidden; });
+  $('#grade').addEventListener('input', e => { state.grade = +e.target.value; applyGrade(); autosave(); });
   // Rahmen-Optionen
   const FR = () => state.frame || (state.frame = { corners: 'sharp', mat: 8, marks: false, fray: 0 });
   // Eckenradius der Fotos (0 = scharfkantig). Ältere Projekte kannten nur corners: 'sharp' | 'round'.
@@ -1405,7 +1504,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
   $('#sport').addEventListener('change', e => { state.sport = e.target.value || null;
     const sp = sportOf(); if (!state.bandEdited && !sp.band && state.showBand) { state.showBand = false; $('#showband').checked = false; }
     else if (!state.bandEdited && sp.band && !state.showBand) { state.showBand = true; $('#showband').checked = true; }
-    state.titleEdited = state.sublineEdited = state.statsEdited = false; autoTexts(); render(); scheduleAuto('sport'); });
+    autoTexts(); render(); scheduleAuto('sport'); });   // selbst geschriebene Texte bleiben stehen
   function vigLabel() { $('#vigaval').textContent = state.vigA != null ? Math.round(state.vigA * 100) + ' %' : `Stil-Wert (${Math.round((T.vigA ?? .9) * 100)} %)`;
     $('#viga').value = Math.round(vigA() * 100); }
   $('#viga').addEventListener('input', e => { state.vigA = +e.target.value / 100; stage.style.setProperty('--pvigA', vigA()); vigLabel(); autosave(); });
@@ -1425,6 +1524,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
   $('#inkdens').addEventListener('change', () => { renderInkHills(true); autosave(); });
   $('#relief').addEventListener('input', e => { const v = +e.target.value / 100; state.relief = v; state.terrain = v > 0;
     $('#reliefval').textContent = v > 0 ? Math.round(v * 100) + ' %' : 'aus';
+    $('#credit').textContent = state.stages.length ? credit() : '';
     clearTimeout(reliefT); reliefT = setTimeout(() => { terrainLayer(); autosave(); }, 120); });
   $('#photodots').addEventListener('change', e => { state.showPhotoDots = e.target.checked; render(); autosave(); });
   $('#peakmap').addEventListener('change', e => { state.showPeakMap = e.target.checked; if (state.showPeakMap && !state.peaks?.length) findPeaks(); else { peakLayer(); render(); } });
@@ -1433,7 +1533,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
   $('#peakthr').addEventListener('input', e => { state.peakThr = +e.target.value; peakThrLabel(); clearTimeout(peakT); peakT = setTimeout(findPeaks, 250); });
   $('#peakthr').addEventListener('dblclick', () => { state.peakThr = null; peakThrLabel(); findPeaks(); });
   let peakT = 0;
-  $('#showpeaks').addEventListener('change', e => { state.showPeaks = e.target.checked; if (state.showPeaks && !state.peaks?.length) findPeaks(); else render(); });
+  $('#showpeaks').addEventListener('change', e => { state.showPeaks = e.target.checked; if (state.showPeaks && !state.peaks?.length) findPeaks(); else { peakLayer(); render(); } });
   $('#showband').addEventListener('change', e => { state.showBand = e.target.checked; state.bandEdited = true; clampPhotos(); render(); scheduleAuto('band'); });
   // 8. Gesamtgröße der Fotos: Automatik → Grundgröße skaliert; sonst alle Fotos um ihre Mitte skalieren
   let lastScale = 1;
@@ -1444,7 +1544,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
   // Maske für den ausgefransten Rand (SVG mit Rauschen), Größe in px, Ausschlag a
   function frayMask(w, h, a, r, seed) { const inset = a + 1; return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><filter id="f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="${(0.9 / Math.max(6, a)).toFixed(3)}" numOctaves="3" seed="${seed}"/><feDisplacementMap in="SourceGraphic" scale="${a * 2}" xChannelSelector="R" yChannelSelector="G"/></filter><rect x="${inset}" y="${inset}" width="${w - 2 * inset}" height="${h - 2 * inset}" rx="${Math.max(0, r - inset)}" fill="#fff" filter="url(#f)"/></svg>`; }
   const seedOf = id => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1000, 7);
-  $('#formatseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; keepView = false; $('#format').value = b.dataset.v; setFormat(b.dataset.v); });
+  $('#formatseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; keepView = false; $('#format').value = b.dataset.v; wechselFormat(b.dataset.v); });
   function syncSeg() { $('#formatseg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === state.format)); }
   // Mobile Tabs
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
@@ -1491,11 +1591,11 @@ main { position:relative; overflow:hidden; background:#08111a; }
         const buf = await f.arrayBuffer(); let st = null;
         if (/\.fit$/i.test(f.name)) st = await parseFit(buf); else if (/\.gpx$/i.test(f.name)) st = parseGpx(new TextDecoder().decode(buf)); else if (/\.tcx$/i.test(f.name)) st = parseTcx(new TextDecoder().decode(buf));
         if (!st || st.points.length < 2) { say(`${f.name}: keine Positionsdaten gefunden.`, 'err'); continue; }
-        st.name = st.name || f.name.replace(/\.[^.]+$/, ''); state.stages.push(st);
+        st.name = st.name || f.name.replace(/\.[^.]+$/, '').replace(/[_\s]+/g, ' ').trim(); state.stages.push(st);
       } catch (e) { say(`${f.name}: ${e.message}`, 'err'); console.error(e); }
     }
     state.stages.sort((a, b) => (a.start || 0) - (b.start || 0));
-    keepView = false;   // neue Tourdaten: Ausschnitt darf wieder automatisch passen
+    keepView = false; state.peaks = [];   // neue Tourdaten: Ausschnitt darf wieder automatisch passen, Gipfel neu suchen
     afterTourChange(); if (window.innerWidth <= 900 && state.stages.length) showTab('fotos');
   }
   // Distanz entlang der gesamten Tour (über alle Etappen) <-> Punkt auf der Route
@@ -1506,9 +1606,20 @@ main { position:relative; overflow:hidden; background:#08111a; }
   function distOf(lat, lon) { const pts = routeAll(); let bd = Infinity, bp = null;
     for (const q of pts) { const dx = (q[0] - lat) * 111000, dy = (q[1] - lon) * 111000 * Math.cos(lat * d2r); const d = Math.hypot(dx, dy); if (d < bd) { bd = d; bp = q; } }
     return bp && bd < 5000 ? bp[3] : null; }
-  function photoDist(p) { if (p.lat == null) return null; const pts = routeAll(); let bd = Infinity, bp = null;
-    for (const q of pts) { const dx = (q[0] - p.lat) * 111000, dy = (q[1] - p.lon) * 111000 * Math.cos(p.lat * d2r); const d = Math.hypot(dx, dy); if (d < bd) { bd = d; bp = q; } }
-    return bp && bd < 5000 ? bp[3] : null; }
+  // Nächster Routenpunkt zu einem Ort. Kommt die Route dort mehrfach vorbei (Hin- und Rückweg),
+  // gewinnt die Durchfahrt, die zeitlich am nächsten an ref liegt.
+  function nearPass(lat, lon, ref) {
+    const cs = Math.cos(lat * d2r), abst = q => Math.hypot((q[0] - lat) * 111000, (q[1] - lon) * 111000 * cs);
+    let bd = Infinity, best = null, bc = Infinity, off = 0;
+    for (const st of state.stages) for (const q of st.points) { const d = abst(q); if (d < bd) bd = d; }
+    for (const st of state.stages) { for (const q of st.points) { const d = abst(q); if (d > bd + 150) continue;
+        const t = ptTime(st, q), c = ref != null && t != null ? Math.abs(t - ref) : 1e12 + d;   // ohne Uhrzeit zählt nur die Nähe
+        if (c < bc) { bc = c; best = { d, dist: off + q[3], time: t }; } }
+      off += st.points.at(-1)[3]; }
+    return best;
+  }
+  function photoDist(p, off = clockOffset()) { if (p.lat == null) return null;
+    const n = nearPass(p.lat, p.lon, p.date ? +new Date(p.date) - off : null); return n && n.d < 5000 ? n.dist : null; }
 
   // ---------- Aufnahmeort aus der Aufnahmezeit (Fotos ohne GPS)
   // Die Aufzeichnung liefert je Punkt einen Zeitstempel; ein Foto mit Aufnahmezeit lässt sich damit
@@ -1530,20 +1641,13 @@ main { position:relative; overflow:hidden; background:#08111a; }
     }
     return null;
   }
-  function timeAtPos(lat, lon) {
-    let bd = Infinity, bt = null;
-    for (const st of state.stages) { if (st.start == null) continue;
-      for (const p of st.points) { if (p[4] == null) continue;
-        const dx = (p[0] - lat) * 111000, dy = (p[1] - lon) * 111000 * Math.cos(lat * d2r); const d = Math.hypot(dx, dy);
-        if (d < bd) { bd = d; bt = st.start + p[4] * 1000; } } }
-    return bd < 2000 ? bt : null;
-  }
+  function timeAtPos(lat, lon, ref) { const n = nearPass(lat, lon, ref); return n && n.d < 2000 ? n.time : null; }
   // Median der Abweichungen: unempfindlich gegen einzelne Ausreißer (Foto aus dem fahrenden Zug o. ä.)
   function clockOffset() {
     if (state.clockOff != null) return state.clockOff * 3600000;
     const ds = [];
     for (const p of state.photos) { if (!p.date || p.lat == null || p.timePos) continue;
-      const t = timeAtPos(p.lat, p.lon); if (t != null) ds.push(+new Date(p.date) - t); }
+      const t = timeAtPos(p.lat, p.lon, +new Date(p.date)); if (t != null) ds.push(+new Date(p.date) - t); }
     if (!ds.length) return 0;
     ds.sort((a, b) => a - b); return ds[ds.length >> 1];
   }
@@ -1590,9 +1694,10 @@ main { position:relative; overflow:hidden; background:#08111a; }
   // Gipfel/Pässe an der Route (Kartenkacheln, Layer mountain_peak): nur für markante Anstiege, Name + offizielle Höhe fürs Höhenprofil
   let peakSeq = 0;
   async function findPeaks() {
-    const my = ++peakSeq; state.peaks = []; if (!map || !state.stages.length || state.showPeaks === false) { peakLayer(); render(); return; }
+    // Vorhandene Gipfel bleiben stehen, bis neue gefunden sind – sonst sind sie ohne Netz nach jedem Neuladen weg
+    const my = ++peakSeq; if (!map || !state.stages.length || state.showPeaks === false) { peakLayer(); render(); return; }
     try {
-      const { list: tops, total } = prominentMaxima(); if (!tops.length) { render(); return; }
+      const { list: tops, total } = prominentMaxima(); if (!tops.length) { state.peaks = []; peakLayer(); render(); return; }
       const tpl = await tileTemplate(); if (!tpl || typeof VectorTile === 'undefined') return;
       const tiles = areaTiles(12, tops.map(t => [t.lat, t.lon]), 1500); const cands = [];
       await Promise.all(tiles.map(async ([x, y]) => { const vt = await tileFetch(12, x, y); const layer = vt && vt.layers.mountain_peak; if (!layer) return;
@@ -1649,7 +1754,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     if (/hik|walk|run|trail|mountaineer|snowshoe/.test(s)) return 'hike';
     if (/cycl|bik|ride/.test(s)) return 'bike'; return null; };
   const sportOf = () => SPORTS[state.sport] || SPORTS[state.stages.find(s => s.sport)?.sport] || SPORTS.bike;
-  const hhmm = sec => { if (!(sec > 0)) return null; const h = Math.floor(sec / 3600), m = Math.round(sec % 3600 / 60); return h ? `${h}:${String(m % 60).padStart(2, '0')} h` : `${m} min`; };
+  const hhmm = sec => { if (!(sec > 0)) return null; const m = Math.round(sec / 60), h = Math.floor(m / 60); return h ? `${h}:${String(m % 60).padStart(2, '0')} h` : `${m} min`; };
   function parseFit(buf) {
     return new Promise((res, rej) => {
       new FitParser({ force: true, speedUnit: 'km/h', lengthUnit: 'm', temperatureUnit: 'celsius', elapsedRecordField: true, mode: 'list' }).parse(buf, (err, data) => {
@@ -1683,14 +1788,21 @@ main { position:relative; overflow:hidden; background:#08111a; }
     // Distanz auffüllen, Höhe glätten, Anstieg berechnen
     let d = 0; for (let i = 0; i < pts.length; i++) { if (i && pts[i][3] == null) d += hav(pts[i - 1], pts[i]); else if (pts[i][3] != null) d = pts[i][3]; pts[i][3] = d; }
     const ele = pts.map(p => p[2]).filter(v => v != null);
+    if (ele.length && ele.length < pts.length) {   // Aussetzer des Höhenmessers zwischen den Nachbarn überbrücken, sonst zählen sie als 0 m
+      let a = -1;
+      for (let i = 0; i <= pts.length; i++) { if (i < pts.length && pts[i][2] == null) continue;
+        const l = pts[a]?.[2] ?? pts[i][2], r = pts[i]?.[2] ?? l;
+        for (let k = a + 1; k < i; k++) pts[k][2] = l + (r - l) * (k - a) / (i - a);
+        a = i; } }
+    const fein = ele.length ? smooth(pts.map(p => p[2]), 2) : [], top = fein.reduce((m, v, i) => v > fein[m] ? i : m, 0);   // höchster Punkt aus der vollen Aufzeichnung; leicht geglättet, damit ein einzelner Messfehler nicht zählt
     let gain = meta.gain;
     if (gain == null && ele.length) { const sm = smooth(pts.map(p => p[2] ?? 0), 5); gain = 0; for (let i = 1; i < sm.length; i++) if (sm[i] > sm[i - 1]) gain += sm[i] - sm[i - 1]; }
     // auf ~600 Punkte ausdünnen (Karte + Profil)
-    const step = Math.max(1, Math.floor(pts.length / 600)); const thin = pts.filter((_, i) => i % step === 0 || i === pts.length - 1);
+    const step = Math.max(1, Math.floor(pts.length / 600)); const thin = pts.filter((_, i) => i % step === 0 || i === pts.length - 1 || (ele.length && i === top));   // der höchste Punkt darf beim Ausdünnen nicht wegfallen
     // Aufnahmezeit je Punkt als Sekunden seit Etappenstart: kurze Zahlen in der Projektdatei, reicht fuer die Zuordnung von Fotos
     if (meta.start != null) for (const p of thin) p[4] = p[4] != null ? Math.round((p[4] - meta.start) / 1000) : null;
     else for (const p of thin) p[4] = null;
-    return { name: meta.name, points: thin, distance: meta.distance ?? d, gain: gain ?? 0, time: meta.time, start: meta.start, end: meta.end, hasEle: ele.length > 0, sport: meta.sport || null };
+    return { name: meta.name, points: thin, distance: meta.distance ?? d, gain: gain ?? 0, time: meta.time, start: meta.start, end: meta.end, hasEle: ele.length > 0, maxEle: ele.length ? fein[top] : null, sport: meta.sport || null };
   }
   const smooth = (a, k) => a.map((_, i) => { let s = 0, n = 0; for (let j = i - k; j <= i + k; j++) if (a[j] != null) { s += a[j]; n++; } return n ? s / n : 0; });
 
@@ -1701,7 +1813,9 @@ main { position:relative; overflow:hidden; background:#08111a; }
   function autoTexts() {
     const st = state.stages; if (!st.length) return;
     const a = st[0].start ? new Date(st[0].start) : null, b = st.at(-1).end ? new Date(st.at(-1).end) : null;
-    if (a && !state.dateEdited) state.date = (b && b.toDateString() !== a.toDateString()) ? `${a.getDate()}. – ${b.getDate()}. ${MON[b.getMonth()]} ${b.getFullYear()}` : `${a.getDate()}. ${MON[a.getMonth()]} ${a.getFullYear()}`;
+    if (a && !state.dateEdited) { const jahr = d => ` ${d.getFullYear()}`, monat = d => ` ${MON[d.getMonth()]}`;
+      const gleichesJahr = b && b.getFullYear() === a.getFullYear(), gleicherMonat = gleichesJahr && b.getMonth() === a.getMonth();   // Monat und Jahr des Starts nur nennen, wenn sie abweichen
+      state.date = (b && b.toDateString() !== a.toDateString()) ? `${a.getDate()}.${gleicherMonat ? '' : monat(a)}${gleichesJahr ? '' : jahr(a)} – ${b.getDate()}.${monat(b)}${jahr(b)}` : `${a.getDate()}.${monat(a)}${jahr(a)}`; }
     const sp = sportOf();
     const days = hasTimes() ? dayCount() : st.length;
     if (!state.titleEdited) state.title = st.length === 1 ? (st[0].name || 'Meine Tour') : sp.title;
@@ -1718,10 +1832,14 @@ main { position:relative; overflow:hidden; background:#08111a; }
   }
   for (const [f, sel] of [['date', '#title .date'], ['title', '#title .h'], ['subline', '#title .sub']]) {
     const el = $(sel);
-    el.addEventListener('input', () => { state[f] = el.innerText.replace(/\n+$/, ''); state[f + 'Edited'] = true; });
+    el.addEventListener('input', () => { state[f] = el.innerText.replace(/\n+$/, ''); state[f + 'Edited'] = true; titleFlow(); autosave(); });
     el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && f === 'date') e.preventDefault(); if (e.key === 'Escape') el.blur(); });
   }
-  $('#stats').addEventListener('input', () => { state.stats = [...$('#stats').querySelectorAll('div')].map(d => [d.querySelector('b')?.innerText.trim() || '', d.querySelector('span')?.innerText.trim() || '']).filter(([n, l]) => n || l); state.statsEdited = true; });
+  // Eingefügtes nur als Text: Fremde Schrift und Farbe blieben sonst auf dem Bildschirm stehen, gedruckt würden sie nicht
+  stage.addEventListener('paste', e => { if (!e.target.isContentEditable) return; e.preventDefault();
+    const t = e.clipboardData.getData('text/plain').replace(/\r/g, '').replace(/\n+$/, '');
+    document.execCommand('insertText', false, e.target.closest('.h, .sub') ? t : t.replace(/\s*\n\s*/g, ' ')); });
+  $('#stats').addEventListener('input', () => { state.stats = [...$('#stats').querySelectorAll('div')].map(d => [d.querySelector('b')?.innerText.trim() || '', d.querySelector('span')?.innerText.trim() || '']).filter(([n, l]) => n || l); state.statsEdited = true; autosave(); });
   $('#stats').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 
   // ------------------------------------------------------------ Fotos
@@ -1800,16 +1918,10 @@ main { position:relative; overflow:hidden; background:#08111a; }
   function renumber() {
     const dated = state.photos.filter(p => p.date).sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
     const undated = state.photos.filter(p => !p.date).sort((a, b) => a.name.localeCompare(b.name));
-    const out = dated.slice();
-    if (undated.length) {
-      const dd = dated.map(p => photoDist(p));
-      for (const p of undated) {
-        const d = photoDist(p); let at = out.length;
-        if (d != null) { at = 0; for (let i = 0; i < dated.length; i++) if (dd[i] != null && dd[i] <= d) at = out.indexOf(dated[i]) + 1; }
-        out.splice(at, 0, p);
-      }
-    }
-    out.forEach((p, i) => p.num = i + 1);
+    // Platz = [hinter welchem datierten Foto, Streckenkilometer]; ohne Ort ganz ans Ende
+    const off = clockOffset(), dd = undated.length ? dated.map(p => photoDist(p, off)) : [], at = new Map(dated.map((p, i) => [p, [i, -1]]));
+    for (const p of undated) { const d = photoDist(p, off); at.set(p, d == null ? [dated.length, 0] : [dd.reduce((k, x, i) => x != null && x <= d ? i : k, -1), d]); }
+    [...dated, ...undated].sort((a, b) => at.get(a)[0] - at.get(b)[0] || at.get(a)[1] - at.get(b)[1]).forEach((p, i) => p.num = i + 1);
   }
   // Eintagestour: Datum nur anzeigen, wenn das Foto nicht am Tourtag entstanden ist
   function tourDays() { const days = new Set(); for (const st of state.stages) for (const t of [st.start, st.end]) if (t) days.add(new Date(t).toDateString()); return days; }
@@ -1818,7 +1930,8 @@ main { position:relative; overflow:hidden; background:#08111a; }
   // ------------------------------------------------------------ Ortsnamen (Start / Ziel / Übernachtungen)
   function buildPlaces() {
     // Vorhandene Namen anhand der Koordinate übernehmen (nicht anhand der Rolle – nach dem Löschen einer Etappe wird aus einer Übernachtung das Ziel)
-    const ck = p => p.lat.toFixed(4) + ',' + p.lon.toFixed(4); const old = new Map(state.places.map(p => [ck(p), p])); const out = [];
+    const ck = p => p.lat.toFixed(4) + ',' + p.lon.toFixed(4); const out = [];
+    const old = p => state.places.find(o => o.key === p.key && ck(o) === ck(p)) || state.places.find(o => ck(o) === ck(p));   // erst dieselbe Rolle: bei Rundtouren liegen Start und Ziel am selben Ort
     state.stages.forEach((s, i) => {
       if (i === 0) out.push({ key: 'start', kind: 'start', lat: s.points[0][0], lon: s.points[0][1] });
       const last = i === state.stages.length - 1;
@@ -1826,7 +1939,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
       if (n) out.push({ key: 'night' + i, kind: 'night', lat: n[0], lon: n[1] });
       else if (last) { const e = s.points.at(-1); out.push({ key: 'end', kind: 'end', lat: e[0], lon: e[1] }); }
     });
-    state.places = out.map(p => { const o = old.get(ck(p)); return Object.assign({ text: '', dx: 12, dy: -16, edited: false }, o ? { text: o.text, dx: o.dx, dy: o.dy, edited: o.edited, detailTried: o.detailTried } : {}, p); });
+    state.places = out.map(p => Object.assign({ text: '', dx: 12, dy: -16, edited: false }, old(p), p));
   }
   function nearestPlace(lat, lon, mode = 'near') {
     if (!map || !map.isStyleLoaded()) return null;
@@ -1846,6 +1959,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
   let tileTpl = null; const tileCache = new Map();
   async function tileTemplate() {
     if (tileTpl) return tileTpl;
+    while (!map.getStyle()) await new Promise(r => map.once('styledata', r));   // direkt nach dem Öffnen der Seite ist der Kartenstil noch unterwegs
     for (const src of Object.values(map.getStyle().sources || {})) if (src.type === 'vector') {
       if (src.tiles) { tileTpl = src.tiles[0]; break; }
       if (src.url) { try { const tj = await (await fetch(src.url)).json(); if (tj.tiles) { tileTpl = tj.tiles[0]; break; } } catch (e) {} }
@@ -1966,16 +2080,20 @@ main { position:relative; overflow:hidden; background:#08111a; }
   function shownPlaces() {
     const st = state.places.find(p => p.key === 'start'), en = state.places.find(p => p.key === 'end');
     const drop = st && en && sameName(st.text, en.text) && !en.edited;
-    return state.places.filter(p => !(drop && p.key === 'end'));
+    return state.places.filter(p => !p.hidden && !(drop && p.key === 'end'));
   }
+  const ortF = () => isPx(state.paper) ? TS() : 1;   // Bildschirmformate: Der Abstand zum Punkt wächst mit der Schrift, sonst läge die Nummer auf dem Namen
   function renderPlaces() {
     placesEl.innerHTML = ''; if (!map) return;
     for (const p of shownPlaces()) {
-      const pt = map.project([p.lon, p.lat]); const el = document.createElement('div'); el.className = 'place ' + p.kind + (selPlace === p.key ? ' sel' : ''); el.dataset.key = p.key;
-      el.textContent = p.text || (p.kind === 'night' ? 'Übernachtung' : p.kind === 'start' ? 'Start' : 'Ziel'); el.style.left = pt.x + p.dx + 'px'; el.style.top = pt.y + p.dy + 'px'; if (!p.text) el.style.opacity = .5;
+      const pt = map.project([p.lon, p.lat]), x = pt.x + p.dx * ortF(), dy = p.dy * ortF(); const el = document.createElement('div'); el.className = 'place ' + p.kind + (selPlace === p.key ? ' sel' : ''); el.dataset.key = p.key;
+      el.textContent = p.text || (p.kind === 'night' ? 'Übernachtung' : p.kind === 'start' ? 'Start' : 'Ziel'); el.style.left = x + 'px'; el.style.top = pt.y + dy + 'px'; if (!p.text) el.style.opacity = .5;
       // eingestellte Breite: der Name bricht dann um, statt in einer langen Zeile zu stehen
       if (p.w) { el.style.width = p.w + 'px'; el.style.whiteSpace = 'normal'; }
       placesEl.appendChild(el);
+      // Ragt der Name über den Blattrand (große Schrift der Bildschirmformate) oder in die Quellenangabe rechts, rückt er herein. Stünde er dann auf seinem Punkt, kommt er auf die andere Seite
+      const w = el.offsetWidth, h = el.offsetHeight, y = pt.y + dy, cr = $('#credit'), re = cr.offsetWidth && y + h / 2 > cr.offsetTop && y - h / 2 < cr.offsetTop + cr.offsetHeight ? cr.offsetLeft : CW;
+      if (pt.x > 0 && pt.x < CW && (x < 0 || x + w > re)) { let l = x < 0 ? 8 : re - 8 - w; if (Math.abs(dy) < h / 2 && l < pt.x && l + w > pt.x) l = x < 0 ? pt.x + 12 : pt.x - 12 - w; el.style.left = l + 'px'; }
       if (selPlace === p.key) { const g = document.createElement('div'); g.className = 'placegrip'; g.title = 'Breite ziehen – der Name bricht dann um (Doppelklick = eine Zeile)';
         const place = el;
         g.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); g.setPointerCapture(ev.pointerId);
@@ -1996,15 +2114,19 @@ main { position:relative; overflow:hidden; background:#08111a; }
     selPlace = p.key; selected = new Set(); render();
     if (lastPlace.key === p.key && performance.now() - lastPlace.t < 350) { lastPlace = { key: null, t: 0 }; e.preventDefault(); setTimeout(() => editPlace(p), 0); return; }
     lastPlace = { key: p.key, t: performance.now() };
-    const el2 = placesEl.querySelector(`[data-key="${p.key}"]`); placeDrag = { p, sx: e.clientX, sy: e.clientY, dx: p.dx, dy: p.dy, s: +stage.dataset.scale, el: el2, pt: map.project([p.lon, p.lat]) }; el2.setPointerCapture(e.pointerId);
+    const el2 = placesEl.querySelector(`[data-key="${p.key}"]`), pt = map.project([p.lon, p.lat]); placeDrag = { p, sx: e.clientX, sy: e.clientY, dx: parseFloat(el2.style.left) - pt.x, dy: parseFloat(el2.style.top) - pt.y, s: +stage.dataset.scale, el: el2, pt }; el2.setPointerCapture(e.pointerId);
   });
-  placesEl.addEventListener('pointermove', e => { if (!placeDrag) return; const d = placeDrag; d.p.dx = Math.round(d.dx + (e.clientX - d.sx) / d.s); d.p.dy = Math.round(d.dy + (e.clientY - d.sy) / d.s); d.el.style.left = d.pt.x + d.p.dx + 'px'; d.el.style.top = d.pt.y + d.p.dy + 'px'; });
-  placesEl.addEventListener('pointerup', () => { placeDrag = null; });
+  placesEl.addEventListener('pointermove', e => { if (!placeDrag) return; const d = placeDrag, x = d.dx + (e.clientX - d.sx) / d.s, y = d.dy + (e.clientY - d.sy) / d.s; d.p.dx = Math.round(x / ortF()); d.p.dy = Math.round(y / ortF()); d.el.style.left = d.pt.x + x + 'px'; d.el.style.top = d.pt.y + y + 'px'; });
+  placesEl.addEventListener('pointerup', () => { if (placeDrag) autosave(); placeDrag = null; });
   function editPlace(p) {
     const el = placesEl.querySelector(`[data-key="${p.key}"]`); if (!el) return; el.contentEditable = 'true'; el.style.opacity = 1; el.focus(); document.getSelection().selectAllChildren(el);
-    const done = () => { p.text = el.innerText.replace(/\n/g, ' ').trim(); p.edited = true; el.contentEditable = 'false'; renderPlaces(); renderProfile(); };
+    const done = () => { p.text = el.innerText.replace(/\n/g, ' ').trim(); p.edited = true; el.contentEditable = 'false'; renderPlaces(); renderProfile(); autosave(); };
     el.addEventListener('blur', done, { once: true }); el.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === 'Escape') { ev.preventDefault(); el.blur(); } });
   }
+  // Entf blendet den markierten Ortsnamen aus, der Link im Tour-Feld holt ihn zurück
+  document.addEventListener('keydown', e => { if ((e.key !== 'Delete' && e.key !== 'Backspace') || !selPlace || selected.size || e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    const p = state.places.find(x => x.key === selPlace); if (!p) return; e.preventDefault(); p.hidden = true; selPlace = null; render(); });
+  $('#placesback').addEventListener('click', e => { e.preventDefault(); for (const p of state.places) delete p.hidden; render(); });
   // ------------------------------------------------------------ Rendern
   let autosaveT = null;
   let quotaWarned = false;
@@ -2015,6 +2137,12 @@ main { position:relative; overflow:hidden; background:#08111a; }
     state.photos = state.photos.filter(p => !pred(p));
     if (gone.length) idb.keep(state.photos.map(p => p.id)).catch(() => {});
   }
+  // Kennzahlen folgen dem Titelblock; die Vignette reicht immer bis unter die Kennzahlen (Titelblock bleibt auf jeder Karte lesbar)
+  // Weißraum links neben einem großen „H“ in Anteilen der Schriftgröße – um ihn rückt der Titel nach links, damit er bündig mit Datum und Kennzahlen steht
+  function titleBear() { const c = titleBear.c = titleBear.c || document.createElement('canvas').getContext('2d'); c.font = `${T.ink ? 500 : 900} 200px ${fontStack()}`; return Math.max(0, -c.measureText('H').actualBoundingBoxLeft / 200); }
+  function titleFlow() { $('#title .h').style.left = -titleBear() + 'em'; const top = $('#title').offsetTop + $('#title').offsetHeight + 24;
+    stage.style.setProperty('--statsTop', top + 'px');
+    stage.style.setProperty('--vigH', Math.max(480, top + ($('#stats').offsetHeight || 60) + 110) + 'px'); }
   function autosave() { clearTimeout(autosaveT); autosaveT = setTimeout(() => {
     try { if (state.stages.length || state.photos.length) localStorage.setItem(KEY, JSON.stringify(serial())); quotaWarned = false; }
     catch (e) { if (!quotaWarned) { quotaWarned = true;   // sonst verspricht die App eine Sicherung, die nie stattfindet
@@ -2029,13 +2157,13 @@ main { position:relative; overflow:hidden; background:#08111a; }
     const setTxt = (sel, val) => { const el = $(sel); if (el !== document.activeElement && el.textContent !== val) el.textContent = val; };
     setTxt('#title .date', state.date || ''); setTxt('#title .h', state.title || ''); setTxt('#title .sub', state.subline || '');
     stage.style.setProperty('--titleW', titleW() + 'px');
-    stage.style.setProperty('--statsTop', ($('#title').offsetTop + $('#title').offsetHeight + 24) + 'px');
-    // Vignette reicht immer bis unter die Kennzahlen (Titelblock bleibt auf jeder Karte lesbar)
-    titleBlocker(); stage.style.setProperty('--vigH', Math.max(480, $('#title').offsetTop + $('#title').offsetHeight + 24 + ($('#stats').offsetHeight || 60) + 110) + 'px');
+    titleFlow(); titleBlocker();
     if (!$('#stats').contains(document.activeElement)) $('#stats').innerHTML = (state.stats || []).map(([n, l]) => `<div><b contenteditable="true" spellcheck="false">${esc(n)}</b><span contenteditable="true" spellcheck="false">${esc(l)}</span></div>`).join('');
     $('#stages').innerHTML = state.stages.map((s, i) => `<div class="row"><div class="n">${i + 1}</div><div><input value="${(s.name || '').replace(/"/g, '&quot;')}" data-i="${i}" aria-label="Etappenname"><div class="meta">${(s.distance / 1000).toFixed(0)} km · ${nf(s.gain)} Hm${s.hasEle ? '' : ' · keine Höhendaten'}</div></div><button data-del="${i}" title="Entfernen">×</button></div>`).join('');
-    $('#stages').querySelectorAll('input').forEach(inp => inp.addEventListener('change', e => { state.stages[+e.target.dataset.i].name = e.target.value; renderProfile(); }));
-    $('#stages').querySelectorAll('button').forEach(b => b.addEventListener('click', e => { state.stages.splice(+e.target.dataset.del, 1); afterTourChange(); }));
+    $('#stages').querySelectorAll('input').forEach(inp => inp.addEventListener('change', e => { state.stages[+e.target.dataset.i].name = e.target.value; renderProfile(); autosave(); }));
+    $('#stages').querySelectorAll('button').forEach(b => b.addEventListener('click', e => { state.stages.splice(+e.target.dataset.del, 1); state.peaks = []; afterTourChange(); }));
+    { const weg = state.places.filter(p => p.hidden).map(p => p.text || 'Ort ohne Namen'); $('#placeshint').hidden = !weg.length; $('#placeslist').textContent = weg.join(', '); }
+    $('#credit').textContent = state.stages.length ? credit() : '';
     renderTransferList(); clockInfo(); welcomeUI(); inkOptsUI();
     tilesEl.innerHTML = ''; $('#photos').innerHTML = '';
     for (const p of state.photos) {
@@ -2085,9 +2213,10 @@ main { position:relative; overflow:hidden; background:#08111a; }
       const c = document.createElement('div'); c.className = 'c'; c.textContent = p.caption ?? autoCaption(p); clip.appendChild(c);
       for (const k of ['nw', 'ne', 'sw', 'se', 'n', 's', 'e', 'w']) { const rs = document.createElement('div'); rs.className = 'rs ' + k; rs.dataset.k = k; el.appendChild(rs); }
       tilesEl.appendChild(el);
+      for (let fs = 12; fs > 8.5 && c.scrollWidth > c.clientWidth;) c.style.fontSize = (fs -= .5) * TS() + 'px';   // lange Texte kleiner statt abgeschnitten, wie im Druck
       const row = document.createElement('div'); row.className = 'row photo' + (isSel(p.id) ? ' sel' : ''); row.dataset.id = p.id;
       row.addEventListener('click', e => { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') { if (e.shiftKey) { isSel(p.id) ? selected.delete(p.id) : selected.add(p.id); } else selected = new Set([p.id]); render(); } });
-      row.innerHTML = `<div class="n">${p.num}</div><img src="${p.thumb}"><div><input aria-label="Bildunterschrift"><div class="meta"></div></div><button title="Entfernen">×</button>`;
+      row.innerHTML = `<div class="n">${p.num}</div><img src="${esc(p.thumb)}"><div><input aria-label="Bildunterschrift"><div class="meta"></div></div><button title="Entfernen">×</button>`;
       row.querySelector('input').value = p.caption ?? autoCaption(p);
       row.querySelector('.meta').textContent = `${p.name} · ${p.lat != null ? p.lat.toFixed(3) + ', ' + p.lon.toFixed(3) + (p.timePos ? ' (aus der Aufnahmezeit)' : '') : 'kein GPS'}${originals.has(p.id) ? '' : ' · Original fehlt (für Export neu hinzufügen)'}`;
       { const d = photoDpi(p); if (d != null) { const b = document.createElement('span'); b.className = 'dpi' + (d < DPI_BAD ? ' bad' : d < DPI_WARN ? ' warn' : ''); b.textContent = `${d} dpi`;
@@ -2186,14 +2315,14 @@ main { position:relative; overflow:hidden; background:#08111a; }
     say('Transfer eingezeichnet – Verkehrsmittel wählbar, Punkte lassen sich ziehen.', 'ok');
   }
   $('#tfadd').addEventListener('click', startTransfer);
-  function mapClickSetPos(e) { if (tfDraft) { mapClickTransfer(e); return; } if (!setPosFor) return; clearHover(); const p = state.photos.find(x => x.id === setPosFor); setPosFor = null; stage.classList.remove('setpos'); if (!p) return; delete p.timePos;
+  function mapClickSetPos(e) { if (tfDraft || tfPick) { mapClickTransfer(e); return; } if (!setPosFor) return; clearHover(); const p = state.photos.find(x => x.id === setPosFor); setPosFor = null; stage.classList.remove('setpos'); if (!p) return; delete p.timePos;
     [p.lat, p.lon] = nearestOnRoute(e.lngLat.lat, e.lngLat.lng); p.place = ''; p.detailTried = false; fillPlaceNames(); say(`Aufnahmeort von Foto ${p.num} gesetzt.`, 'ok'); render(); if (autoOn()) autoLayout(null, { quiet: true }); }
   // Klick irgendwo außerhalb eines Textfeldes: Bearbeitung beenden und die Textauswahl aufheben.
   // Sonst bleibt die Auswahl im Titel sichtbar, weil viele Poster-Klicks preventDefault() aufrufen
   // und der Browser die alte Auswahl deshalb nicht ersetzt.
   // Klick irgendwo daneben beendet die Transferbearbeitung (Symbol, Griffe und das Tour-Feld zählen dazu)
   document.addEventListener('pointerdown', e => {
-    if (!tfEdit) return;
+    if (!tfEdit || tfPick) return;   // beim Setzen auf der Karte gehört der Klick dem Transferpunkt
     if (e.target.closest && e.target.closest('.tsym, .tfh, #transfers, #tfadd, #tfsearch')) return;
     tfEdit = null; tfSearch = null; render();
   });
@@ -2217,7 +2346,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     const { x0, x1, yt, yb, ymax, total, H, eleAt } = profGeom;
     el.setAttribute('viewBox', `0 0 ${CW} ${H}`);
     const pk = snapPeak(d); const dd = pk ? pk.dist : Math.max(0, Math.min(total, d));
-    const x = x0 + dd / total * (x1 - x0), ele = pk ? pk.ele : eleAt(dd), y = yb - Math.min(ele, ymax) / ymax * (yb - yt);
+    const x = x0 + dd / total * (x1 - x0), ele = pk ? pk.ele : eleAt(dd), y = yb - Math.max(0, Math.min(ele, ymax)) / ymax * (yb - yt);
     const label = pk ? `${pk.name} · ${nf(pk.ele)} m` : `km ${(dd / 1000).toFixed(1)} · ${nf(ele)} m`;
     const ts = TS(), fs = (9 * ts).toFixed(1), tw = label.length * fs * .55;
     const tx = Math.max(x0, Math.min(x1 - tw, x - tw / 2));
@@ -2250,7 +2379,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
       say(`Aufnahmeort von Foto ${p.num} auf Kilometer ${(d / 1000).toFixed(1)} gesetzt.`, 'ok'); }
     render(); if (autoOn()) autoLayout(null, { quiet: true });
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tfDraft) { cancelTransfer(); return; } if (e.key === 'Escape' && tfEdit) { tfEdit = null; tfSearch = null; render(); return; } if (e.key === 'Escape' && setPosFor) { setPosFor = null; stage.classList.remove('setpos'); clearHover(); say(''); render(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && (tfDraft || tfPick)) { cancelTransfer(); return; } if (e.key === 'Escape' && tfEdit) { tfEdit = null; tfSearch = null; render(); return; } if (e.key === 'Escape' && setPosFor) { setPosFor = null; stage.classList.remove('setpos'); clearHover(); say(''); render(); } });
   // Fotomarken auf der Karte. Nur fast deckungsgleiche Marken werden zusammengefasst; alles Übrige
   // rückt automatisch auseinander und bekommt einen Stiel zum echten Ort. Von Hand gezogene Marken
   // bleiben, wo sie sind, und die Automatik weicht ihnen aus.
@@ -2305,7 +2434,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     const near = (x, y) => { let bd = Infinity; for (const [rx, ry] of rp) { const d = (rx - x) ** 2 + (ry - y) ** 2; if (d < bd) bd = d; } return Math.sqrt(bd); };
     const own = new Set(state.places.map(p => (p.text || '').trim().toLowerCase()).concat(state.photos.map(p => (p.place || '').trim().toLowerCase())));
     const pri = { city: 0, town: 1, village: 2 }; const seen = new Set(); const cand = [], regions = [];
-    for (const f of feats) { const pr = f.properties || {}; const name = pr['name:de'] || pr.name; const g = f.geometry; if (!name || !g || g.type !== 'Point') continue;
+    for (const f of feats) { const pr = f.properties || {}; const name = ((/country|state/.test(pr.class) || pr.rank <= 6) && pr['name:de']) || pr['name:latin'] || pr.name; const g = f.geometry; if (!name || !g || g.type !== 'Point') continue;
       const q = map.project(g.coordinates); const c = pr.class; const key = c + '|' + name.toLowerCase(); if (seen.has(key)) continue; seen.add(key);
       if (c === 'country' || c === 'state') { if (q.x > 40 && q.y > 40 && q.x < CW - 40 && q.y < yMax) regions.push({ name, kind: c, x: q.x, y: q.y }); continue; }
       if (!(c in pri) || own.has(name.toLowerCase())) continue;
@@ -2320,7 +2449,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
       if (obst.some(o => rectHit(box, o)) || used.some(o => rectHit(box, o))) continue; used.push(box); out.regions.push({ ...r, fs }); }
     for (const c of cand) { if (out.places.length >= 26) break; const fs = (c.kind === 'city' ? 15 : c.kind === 'town' ? 13 : 11.5) * ts, w = c.name.length * fs * .5, h = fs * 1.1;
       let box = [c.x + 6 * ts, c.y - h / 2, c.x + 6 * ts + w, c.y + h / 2], anchor = 'start';
-      const hit = b => obst.some(o => rectHit(b, o)) || used.some(o => rectHit(b, o));
+      const hit = b => obst.some(o => rectHit(b, o)) || used.some(o => rectHit(b, o)) || rp.some(([x, y]) => x > b[0] && x < b[2] && y > b[1] && y < b[3]);   // auch nicht quer über die Route
       if (hit(box)) { box = [c.x - 6 * ts - w, c.y - h / 2, c.x - 6 * ts, c.y + h / 2]; anchor = 'end'; if (hit(box)) continue; }
       used.push(box); out.places.push({ ...c, fs, anchor }); }
     return out;
@@ -2587,12 +2716,12 @@ main { position:relative; overflow:hidden; background:#08111a; }
     return d.map(h => { const parts = String(h.display_name).split(',').map(x => x.trim());
       return { name: h.name || parts[0], extra: parts.slice(1, 3).join(', '), lat: +h.lat, lon: +h.lon, cls: h.type }; });
   }
-  // Beide Dienste zugleich fragen und die Treffer mischen: Photon ist gut bei Tippfehlern und Teilnamen,
-  // Nominatim findet dafür zusammengesetzte Namen wie „Kopenhagen Hauptbahnhof". Gibt null zurück,
-  // wenn keiner der beiden erreichbar war.
-  async function geoSearch(q) {
-    const c = map ? map.getCenter() : null, bias = c ? `&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}` : '';
-    const rs = await Promise.allSettled([photonSearch(q, bias), nominatimSearch(q)]);
+  // Photon ist gut bei Tippfehlern und Teilnamen, Nominatim findet dafür zusammengesetzte Namen wie „Kopenhagen
+  // Hauptbahnhof". Nominatim verbietet Suchen während des Tippens, deshalb fragen wir es nur auf Enter (genau) und
+  // mischen die Treffer. Gibt null zurück, wenn kein Dienst erreichbar war.
+  async function geoSearch(q, genau) {
+    const c = map ? map.getCenter() : null, bias = c ? `&lat=${c.lat.toFixed(1)}&lon=${c.lng.toFixed(1)}` : '';   // ungefähre Lage (auf etwa 10 km), damit nahe Orte vorn stehen
+    const rs = await Promise.allSettled([photonSearch(q, bias), ...(genau ? [nominatimSearch(q)] : [])]);
     if (rs.every(r => r.status === 'rejected')) return null;
     const seen = new Set(), out = [];
     for (const r of rs) if (r.status === 'fulfilled') for (const h of r.value) {
@@ -2626,29 +2755,29 @@ main { position:relative; overflow:hidden; background:#08111a; }
     box.innerHTML = `<input placeholder="Ort, Hafen, Bahnhof, Adresse …"><div class="hits"></div>`;
     const inp = box.querySelector('input'), hits = box.querySelector('.hits');
     let seq = 0;
-    const run = async () => { const q = inp.value.trim(); if (q.length < 2) { hits.innerHTML = ''; return; }
+    const run = async genau => { const q = inp.value.trim(); if (q.length < 2) { hits.innerHTML = ''; return; }
       const my = ++seq; hits.innerHTML = '<span class="muted">suche …</span>';
-      let remote = await geoSearch(q); if (my !== seq) return;
+      let remote = await geoSearch(q, genau); if (my !== seq) return;
       let list = [...(remote || []), ...localSearch(q)], note = '';
       // Nichts gefunden? Dann mit dem aussagekräftigsten Wort erneut versuchen – „Kopenhagen Hauptbahnhof“
       // kennt keiner der Dienste, „Kopenhagen“ schon.
       if (!list.length && remote !== null && /\s/.test(q)) {
         const word = q.split(/\s+/).find(w => w.length >= 3) || q.split(/\s+/)[0];
-        const again = await geoSearch(word); if (my !== seq) return;
+        const again = await geoSearch(word, genau); if (my !== seq) return;
         if (again && again.length) { remote = again; list = [...again, ...localSearch(word)]; note = `<span class="muted">nichts zu „${esc(q)}“ – Treffer für „${esc(word)}“:</span>`; }
       }
       hits.innerHTML = note;
       if (!list.length) { hits.innerHTML = remote === null
         ? '<span class="muted">Ortssuche nicht erreichbar – Punkt über „Karte“ setzen oder im Poster ziehen</span>'
-        : '<span class="muted">nichts gefunden – anders schreiben (auch der Name vor Ort hilft, etwa „København H“) oder Punkt über „Karte“ setzen</span>'; return; }
+        : '<span class="muted">nichts gefunden – ' + (genau ? '' : 'Enter sucht gründlicher, sonst ') + 'anders schreiben (auch der Name vor Ort hilft, etwa „København H“) oder Punkt über „Karte“ setzen</span>'; return; }
       for (const h of list) { const a = document.createElement('a'); a.href = '#';
         a.innerHTML = `<b>${esc(h.name)}</b> <span class="muted">${esc([CLS_DE[h.cls] || h.cls, h.extra].filter(Boolean).join(' · '))}</span>`;
         a.addEventListener('mouseenter', () => previewHit(h)); a.addEventListener('mouseleave', () => previewHit(null));
         a.addEventListener('click', e => { e.preventDefault(); setTfPoint(t, k, h); });
         hits.appendChild(a); }
     };
-    let tmr; inp.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(run, 350); });
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tmr); run(); } if (e.key === 'Escape') { tfSearch = null; render(); } });
+    let tmr; inp.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => run(false), 350); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tmr); run(true); } if (e.key === 'Escape') { tfSearch = null; render(); } });
     setTimeout(() => inp.focus(), 0);
     return box;
   }
@@ -2780,7 +2909,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
       let td = '', op = false;
       for (const c of transferArc(t, 64)) { const q = map.project(c);
         if (q.y < lim && q.x > -50 && q.x < CW + 50) { td += (op ? 'L' : 'M') + q.x.toFixed(1) + ',' + q.y.toFixed(1) + ' '; op = true; } else op = false; }
-      if (td) tf += `<path d="${td}" fill="none" stroke="${T.halo}" stroke-width="6" stroke-linecap="round" opacity=".6"/><path d="${td}" fill="none" stroke="${T.cap}" stroke-width="2.6" stroke-dasharray="5.2 5.7" opacity=".85"/>`; }
+      if (td) tf += `<path d="${td}" fill="none" stroke="${T.halo}" stroke-width="6" stroke-linecap="butt" opacity=".6"/><path d="${td}" fill="none" stroke="${T.cap}" stroke-width="2.6" stroke-dasharray="5.2 5.7" opacity=".85"/>`; }
     el.innerHTML = tf;
   }
   function renderRouteTop() {
@@ -2791,15 +2920,16 @@ main { position:relative; overflow:hidden; background:#08111a; }
     const route = $('#rtop-route');
     const vigH = parseFloat(stage.style.getPropertyValue('--vigH')) || 480; const lim = T.ink ? Infinity : vigH + 10;
     let d = '', open = false;
-    for (const st of state.stages) { for (const p of st.points) { const q = map.project([p[1], p[0]]);
+    for (const st of state.stages) { for (const c of routeLine(st)) { const q = map.project(c);
       if (q.y < lim && q.x > -50 && q.x < CW + 50) { d += (open ? 'L' : 'M') + q.x.toFixed(1) + ',' + q.y.toFixed(1) + ' '; open = true; } else open = false; } open = false; }
     // Start-, Ziel- und Übernachtungspunkte gehören mit ins Overlay, sonst verdeckt die Linie sie
     let pts = '';
     for (const f of nightsGeo().features) { const q = map.project(f.geometry.coordinates); if (!(q.y < lim && q.x > -50 && q.x < CW + 50)) continue;
       pts += f.properties.kind === 'night'
-        ? `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="9.5" fill="${T.accent}" stroke="${T.halo}" stroke-width="3.5"/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="3.4" fill="#fff"/>`
-        : `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="7" fill="${T.bg}" stroke="${T.accent}" stroke-width="3"/>`; }
-    route.innerHTML = (d ? `<path d="${d}" fill="none" stroke="${T.halo}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path d="${d}" fill="none" stroke="${T.accent}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : '') + pts;
+        ? `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="11.25" fill="${T.accent}" stroke="${T.halo}" stroke-width="3.5"/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="3.4" fill="#fff"/>`
+        : `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="8.5" fill="${T.bg}" stroke="${T.accent}" stroke-width="3"/>`; }   // Radius plus halbe Randbreite: MapLibre legt den Rand außen an
+    // Kontur mit geradem Abschluss: ein runder würde über das Ende hinausragen und die Kartenlinie darunter unterbrechen
+    route.innerHTML = (d ? `<path d="${d}" fill="none" stroke="${T.halo}" stroke-width="9" stroke-linecap="butt" stroke-linejoin="round" opacity=".9"/><path d="${d}" fill="none" stroke="${T.accent}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : '') + pts;
     routeTopTransfers();
   }
   // Punkte auf einer Achse so verschieben, dass sie mindestens gap auseinander liegen.
@@ -2826,27 +2956,29 @@ main { position:relative; overflow:hidden; background:#08111a; }
   }
   function renderProfile() {
     const svg = $('#profile'); const H = BH(); const ts = TS(), fz = v => (v * ts).toFixed(1); $('#band').style.height = H + 'px'; $('#band').hidden = $('#bandfade').hidden = !H; stage.style.setProperty('--bandH', H + 'px'); if (!H) { svg.innerHTML = ''; return; } svg.setAttribute('viewBox', `0 0 ${CW} ${H}`); if (!state.stages.length) { svg.innerHTML = ''; return; }
-    const { xs, ys, bounds, total: tot0 } = profileData(); const total = tot0 > 0 ? tot0 : 1; const x0 = 84, x1 = CW - 56, yt = (state.showPeaks !== false && state.peaks?.length) ? 52 : 40, yb = H - 25;
-    // Rasterlinien: ca. alle 16 px eine, mindestens 3, höchstens 14 – Schrittweite passt sich der Höhe an
-    const nLines = Math.max(3, Math.min(14, Math.floor((yb - yt) / 16)));
-    const maxE = Math.max(...ys); const stepG = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000].find(st => (maxE * 1.15) / st <= nLines) || 2000; const ymax = Math.ceil((maxE * 1.15) / stepG) * stepG || 50;
-    const X = v => x0 + v / total * (x1 - x0), Y = v => yb - v / ymax * (yb - yt);
-    let g = '';
-    for (let h = 0; h <= ymax; h += stepG) g += `<line x1="${x0}" y1="${Y(h)}" x2="${x1}" y2="${Y(h)}" stroke="${T.grid}" stroke-width=".5"/>` + (h ? `<text x="${x0 - 6}" y="${Y(h) + 3.5}" fill="${T.axis}" font-size="${fz(10)}" text-anchor="end" font-family="${fontSvg()}">${nf(h)} m</text>` : '');
+    const { xs, ys, bounds, total: tot0 } = profileData(); const total = tot0 > 0 ? tot0 : 1; const x0 = 56, x1 = CW - 56, yt = (state.showPeaks !== false && state.peaks?.length) ? 52 : 40, yb = H - 25;
+    // Rasterlinien: wenige runde Höhen (höchstens 6), beschriftet auf der Linie – so beginnt das Profil bündig mit dem Titel
+    const nLines = Math.max(2, Math.min(6, Math.floor((yb - yt) / 24)));
+    // Höchster Punkt aus den Messwerten, nicht aus der geglätteten Kurve – die liegt an jedem Gipfel zu tief
+    const maxE = Math.max(...ys, ...state.stages.map(s => s.maxEle ?? s.points.reduce((m, p) => Math.max(m, p[2] ?? 0), 0))); const ymax = Math.max(10, maxE * 1.15 || 50), stepG = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000].find(st => ymax / st <= nLines) || 2000;
+    const X = v => x0 + v / total * (x1 - x0), Y = v => yb - Math.max(0, v) / ymax * (yb - yt);   // unter dem Meeresspiegel: auf der Grundlinie
+    let g = '', gl = '';
+    for (let h = 0; h <= ymax; h += stepG) { g += `<line x1="${x0}" y1="${Y(h)}" x2="${x1}" y2="${Y(h)}" stroke="${T.grid}" stroke-width=".7"/>`; }
     const pts = xs.map((x, i) => `${X(x).toFixed(1)},${Y(ys[i]).toFixed(1)}`).join(' ');
     let b = '';
     bounds.slice(0, -1).forEach((bd, i) => { if (!isNightBreak(i)) return;   // gleicher Tag: keine Quartiersmarke
       const x = X(bd.end); const nm = state.places.find(p => p.key === 'night' + i)?.text || ''; b += `<line x1="${x}" y1="${yt - 6}" x2="${x}" y2="${yb}" stroke="${T.axis}" stroke-width=".6"/><circle cx="${x}" cy="${yt - 3}" r="4.2" fill="${T.accent}" stroke="${T.halo}"/><circle cx="${x}" cy="${yt - 3}" r="1.4" fill="${T.pinBg}"/><text x="${x}" y="${yt - 10}" fill="${T.cap}" font-size="${fz(12)}" font-weight="600" text-anchor="middle" font-family="${fontSvg()}"${ital()}>${esc(nm)}</text>`; });
     // Entfernungsmarken: Schrittweite so, dass höchstens ~8 Marken entstehen
     const tkm = total / 1000, stepK = [5, 10, 20, 25, 50, 100, 200, 500].find(st => tkm / st <= 8) || 500;
-    for (let k = stepK; k < tkm - stepK * .35; k += stepK) { const x = X(k * 1000); g += `<line x1="${x}" y1="${yb}" x2="${x}" y2="${yb + 4}" stroke="${T.axis}" stroke-width=".6"/><line x1="${x}" y1="${yt}" x2="${x}" y2="${yb}" stroke="${T.grid}" stroke-width=".4" stroke-dasharray="2 3"/><text x="${x}" y="${yb + 14}" fill="${T.axis}" font-size="${fz(10)}" text-anchor="middle" font-family="${fontSvg()}">${k} km</text>`; }
+    const startN = state.places.find(p => p.key === 'start')?.text || 'Start', endT = state.places.find(p => p.key === 'end')?.text, endN = sameName(startN, endT) ? '' : endT || 'Ziel', breit = s => s.length * fz(11) * .62 + +fz(26);   // Platz der Ortsnamen links und rechts samt halber Kilometerzahl
+    for (let k = stepK; k < tkm; k += stepK) { const x = X(k * 1000); if (x < x0 + breit(startN) || x > x1 - breit(endN)) continue; g += `<line x1="${x}" y1="${yb}" x2="${x}" y2="${yb + 4}" stroke="${T.axis}" stroke-width=".6"/><text x="${x}" y="${yb + 14}" fill="${T.axis}" font-size="${fz(10)}" text-anchor="middle" font-family="${fontSvg()}">${k} km</text>`; }
     // Aufnahmeorte der Fotos als nummerierte Punkte auf der Kurve. Liegen mehrere zu dicht beieinander,
     // werden sie nebeneinander gestellt und über der Kurve abgesetzt; ein dünner Stiel zeigt auf den echten Ort.
     // Zuerst berechnet, damit die Gipfelnamen den Marken ausweichen können.
     let fo = ''; const pinBox = [];
     if (state.photos.length && state.showPhotoDots !== false) { const eleAt = d => { let i = 0; while (i < xs.length - 1 && xs[i + 1] < d) i++; return ys[i] ?? 0; };
       const r = +fz(9.5), gap = r * 2 + 2;
-      const its = state.photos.map(p => ({ num: p.num, d: photoDist(p) })).filter(o => o.d != null).sort((a, b) => a.d - b.d)
+      const off = clockOffset(), its = state.photos.map(p => ({ num: p.num, d: photoDist(p, off) })).filter(o => o.d != null).sort((a, b) => a.d - b.d)
         .map(o => { const x = X(o.d), y = Y(Math.min(eleAt(o.d), ymax)); return { num: o.num, ax: x, ay: y }; });
       for (const b of spread(its.map(o => o.ax), gap, x0 + r, x1 - r)) {
         const grp = its.slice(b.i, b.i + b.n), moved = b.n > 1;
@@ -2855,6 +2987,11 @@ main { position:relative; overflow:hidden; background:#08111a; }
           pinBox.push({ x0: cx - r, x1: cx + r, y0: cy - r, y1: cy + r });
           if (moved) fo += `<line x1="${cx.toFixed(1)}" y1="${(cy + r * .9).toFixed(1)}" x2="${o.ax.toFixed(1)}" y2="${o.ay.toFixed(1)}" stroke="${T.pinBg}" stroke-width="${(r * .22).toFixed(1)}" stroke-linecap="round" opacity=".85"/>`;
           fo += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${T.pinBg}" stroke="${T.halo}" stroke-width="${(r * .12).toFixed(1)}"/><text x="${cx.toFixed(1)}" y="${(cy + +fz(4)).toFixed(1)}" fill="${T.pinFg}" font-size="${fz(11)}" font-weight="700" text-anchor="middle" font-family="${fontSvg()}">${o.num}</text>`; }); } }
+    // Höhenzahlen links auf der Linie; läuft dort die Kurve oder eine Fotomarke durch, dann rechts, sonst gar nicht
+    for (let h = stepG; h <= ymax; h += stepG) { const w = `${nf(h)} m`.length * fz(10) * .6, y = Y(h) - 4, hoch = +fz(9);
+      const frei = a => !xs.some((x, i) => X(x) > a - 3 && X(x) < a + w + 3 && Y(ys[i]) > y - hoch - 2 && Y(ys[i]) < y + 3) && !pinBox.some(p => p.x1 > a - 2 && p.x0 < a + w + 2 && p.y1 > y - hoch && p.y0 < y + 2);
+      const re = !frei(x0); if (re && !frei(x1 - w)) continue;
+      gl += `<text x="${re ? x1 : x0}" y="${y}" fill="${T.axis}" font-size="${fz(10)}"${re ? ' text-anchor="end"' : ''} font-family="${fontSvg()}" stroke="${T.bg}" stroke-width="2.5" stroke-opacity=".6" paint-order="stroke" stroke-linejoin="round">${nf(h)} m</text>`; }
     // Gipfel/Pässe: kleines Dreieck auf der Kurve, Name + Höhe darüber. Der Name weicht anderen Namen
     // UND den Fotomarken aus: erst nach oben, reicht der Platz dort nicht, seitlich an der Marke vorbei.
     let pk = '';
@@ -2882,13 +3019,14 @@ main { position:relative; overflow:hidden; background:#08111a; }
     profGeom = { x0, x1, yt, yb, ymax, total, H, fz: +fz(1), eleAt: d => { let i = 0; while (i < xs.length - 1 && xs[i + 1] < d) i++; return ys[i] ?? 0; } };
     // Tusche: Fläche unter der Kurve als feine Schraffur statt Farbfläche
     const hatch = T.ink ? `<defs><pattern id="inkhatch" patternUnits="userSpaceOnUse" width="${fz(5)}" height="${fz(5)}" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="${fz(5)}" stroke="${T.accent}" stroke-width="${fz(.7)}" opacity=".55"/></pattern></defs>` : '';
-    const fillAttr = T.ink ? `fill="url(#inkhatch)"` : `fill="${T.accent}" fill-opacity=".37"`;
-    svg.innerHTML = hatch + g + `<polygon points="${X(0)},${yb} ${pts} ${X(total)},${yb}" ${fillAttr}/><polyline points="${pts}" fill="none" stroke="${T.accent}" stroke-width="${T.ink ? 1.3 : 1.6}" stroke-linejoin="round"/>` + b + pk + fo +
-      `<text x="${x0}" y="20" fill="${T.muted}" font-size="${fz(11)}" font-weight="700" letter-spacing="2.4" font-family="${fontSvg()}">HÖHENPROFIL</text><text x="${x1}" y="20" fill="${T.muted}" font-size="${fz(11)}" text-anchor="end" font-family="${fontSvg()}">Höchster Punkt ${nf(maxE)} m</text>` +
-      `<text x="${x0}" y="${yb + 14}" fill="${T.axis}" font-size="${fz(11)}" font-family="${fontSvg()}"${ital()}>${esc(state.places.find(p => p.key === 'start')?.text || 'Start')}</text>${(() => { const s = state.places.find(p => p.key === 'start')?.text, e = state.places.find(p => p.key === 'end')?.text;
-        return sameName(s, e) ? '' : `<text x="${x1}" y="${yb + 14}" fill="${T.axis}" font-size="${fz(11)}" text-anchor="end" font-family="${fontSvg()}"${ital()}>${esc(e || 'Ziel')}</text>`; })()}`;
+    const fade = T.ink ? '' : `<defs><linearGradient id="pfill" gradientUnits="userSpaceOnUse" x1="0" y1="${yt}" x2="0" y2="${yb}"><stop offset="0" stop-color="${T.accent}" stop-opacity=".6"/><stop offset="1" stop-color="${T.accent}" stop-opacity=".12"/></linearGradient></defs>`;
+    // Trägt der höchste Punkt der Route einen Gipfelnamen, dann steht dessen Höhe auch oben rechts – sonst widersprechen sich zwei Zahlen
+    const topPk = state.showPeaks !== false && (state.peaks || []).find(q => Math.abs(q.routeEle - maxE) < 15 && Math.abs(q.ele - maxE) < 30);   // nicht den Gipfel nebenan, auf dem die Route nie war
+    svg.innerHTML = hatch + fade + g + `<polygon points="${X(0)},${yb} ${pts} ${X(total)},${yb}" fill="url(#${T.ink ? 'inkhatch' : 'pfill'})"/>` + gl + `<polyline points="${pts}" fill="none" stroke="${T.accent}" stroke-width="${T.ink ? 1.3 : 2}" stroke-linejoin="round"/>` + b + pk + fo +
+      `<text x="${x0}" y="20" fill="${T.muted}" font-size="${fz(11)}" font-weight="700" letter-spacing="2.4" font-family="${fontSvg()}">HÖHENPROFIL</text><text x="${x1}" y="20" fill="${T.muted}" font-size="${fz(11)}" text-anchor="end" font-family="${fontSvg()}">Höchster Punkt${topPk ? ': ' + esc(topPk.name) + ', ' + nf(topPk.ele) : ' ' + nf(maxE)} m</text>` +
+      `<text x="${x0}" y="${yb + 14}" fill="${T.axis}" font-size="${fz(11)}" font-family="${fontSvg()}"${ital()}>${esc(startN)}</text>` + (endN ? `<text x="${x1}" y="${yb + 14}" fill="${T.axis}" font-size="${fz(11)}" text-anchor="end" font-family="${fontSvg()}"${ital()}>${esc(endN)}</text>` : '');
   }
-  const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ital = () => T.ink ? ' font-style="italic"' : '';   // Tusche: Ortsnamen kursiv
 
   // ------------------------------------------------------------ Drag / Resize / Einrasten / Bildausschnitt (aus dem Layouter)
@@ -3106,7 +3244,10 @@ main { position:relative; overflow:hidden; background:#08111a; }
       const n = state.photos.length;
       const build = () => {                                           // belegte Flächen + Route in Poster-Koordinaten (nach evtl. Zoomänderung neu)
         const rects = []; const add = el => { if (el && el.offsetWidth) rects.push([el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]); };
-        add($('#title')); add($('#stats')); placesEl.querySelectorAll('.place').forEach(add);
+        { const t = $('#title'), r = document.createRange(); let b = 0;   // vom Titelkasten nur so breit, wie der Text reicht: rechts daneben ist Platz für Fotos
+          for (const q of ['.date', '.h', '.sub']) { r.selectNodeContents($('#title ' + q)); b = Math.max(b, r.getBoundingClientRect().right - t.getBoundingClientRect().left); }
+          rects.push([t.offsetLeft, t.offsetTop, b / (+stage.dataset.scale || 1) + 16, t.offsetHeight]); }
+        add($('#stats')); placesEl.querySelectorAll('.place').forEach(el => rects.push(placeBox(el)));
         for (const p of state.photos) if (!movable.includes(p)) rects.push([p.x, p.y, p.w, p.h]);
         rects.push([0, CH - BH() - 8, CW, BH() + 8]);
         const rp = []; for (const st of state.stages) for (const q of st.points) { const pt = map.project([q[1], q[0]]); rp.push([pt.x, pt.y]); }
@@ -3125,7 +3266,9 @@ main { position:relative; overflow:hidden; background:#08111a; }
         const byNum = [...state.photos].sort((a, b) => a.num - b.num); const tDone = new Map(); for (const p of state.photos) if (!movable.includes(p)) tDone.set(p.id, tPos(p));
         const hitsRoute = (x, y, w, h) => { const x0 = x - M, y0 = y - M, x1 = x + w + M, y1 = y + h + M; for (const [px, py] of route) if (px >= x0 && px <= x1 && py >= y0 && py <= y1) return true; return false; };
         const hitsRect = (x, y, w, h) => rects.some(([rx, ry, rw, rh]) => x < rx + rw + M && x + w > rx - M && y < ry + rh + M && y + h > ry - M);
-        const free = (x, y, w, h) => x >= 40 && y >= 40 && x + w <= CW - 40 && y + h <= CH - BH() - 20 && !hitsRect(x, y, w, h) && !hitsRoute(x, y, w, h);
+        // Rand wie bei Titel und Profil (56 px), gemessen an der Außenkante des Passepartouts
+        const E = 56 + matPx(), top = 48 + matPx(), bot = CH - BH() - (BH() ? 24 : 56) - matPx();
+        const free = (x, y, w, h) => x >= E && y >= top && x + w <= CW - E && y + h <= bot && !hitsRect(x, y, w, h) && !hitsRoute(x, y, w, h);
         const step = n > 12 ? 16 : 24;
         for (const p of order) {
           const ar = p.w / p.h;
@@ -3139,13 +3282,21 @@ main { position:relative; overflow:hidden; background:#08111a; }
           for (let sc = 1; sc >= .7 && !done; sc *= .9) {
             const w = Math.round(bw * sc), h = Math.round(w / ar); const cands = [];
             // Kosten: Abstand zum Aufnahmeort + Strafe, wenn das Foto entlang der Route vor dem vorigen / hinter dem nächsten Foto läge + Abweichung vom eigenen Routenpunkt
-            for (let y = 40; y + h <= CH - BH() - 20; y += step) for (let x = 40; x + w <= CW - 40; x += step) { const t = tAt(x + w / 2, y + h / 2);
+            for (let y = top; y + h <= bot; y += step) for (let x = E; x + w <= CW - E; x += step) { const t = tAt(x + w / 2, y + h / 2);
               const cost = Math.hypot(x + w / 2 - anchor.x, y + h / 2 - anchor.y) + len * (0.9 * (Math.max(0, tPrev - t) + Math.max(0, t - tNext)) + 0.25 * Math.abs(t - tA)); cands.push([cost, x, y]); }
             cands.sort((a, b) => a[0] - b[0]);
             for (const [, x, y] of cands) if (free(x, y, w, h)) { done = [x, y, w, h]; break; }
           }
           if (done) { rects.push(done); placed.push([p, done]); tDone.set(p.id, tAt(done[0] + done[2] / 2, done[1] + done[3] / 2)); } else if (!dry) break;
         }
+        // Feinschliff: Kanten bündig zu Rand und Nachbarn ziehen (oder genau auf den eingestellten Abstand), solange der Platz frei bleibt
+        if (!dry) { const fest = state.photos.filter(p => !movable.includes(p)).map(p => [p.x, p.y, p.w, p.h]);
+          for (const [, r] of placed) for (const [k, s, lo, hi] of [[0, 2, E, CW - E], [1, 3, top, bot]]) {
+            const ziel = [lo - r[k], hi - r[k] - r[s]];
+            for (const o of [...fest, ...placed.map(q => q[1])]) if (o !== r) ziel.push(o[k] - r[k], o[k] + o[s] - r[k] - r[s], o[k] + o[s] + M - r[k], o[k] - M - r[k] - r[s]);
+            rects.splice(rects.indexOf(r), 1);
+            for (const d of ziel.sort((a, b) => Math.abs(a) - Math.abs(b))) { if (Math.abs(d) > 36) break; const q = [...r]; q[k] = Math.round(q[k] + d); if (free(...q)) { r[k] = q[k]; break; } }
+            rects.push(r); } }
         if (!dry) for (const [p, [x, y, w, h]] of placed) { p.x = x; p.y = y; p.w = w; p.h = h; }
         return placed.length;
       };
@@ -3205,19 +3356,20 @@ main { position:relative; overflow:hidden; background:#08111a; }
     grip.addEventListener('dblclick', () => { state.bandH = null; clampPhotos(); render(); scheduleAuto('band'); }); }
   // Textbreite von Titel und Untertitel ziehen
   const TITLEW = 560;
-  const titleW = () => state.titleW || TITLEW;
+  const titF = () => isPx(state.paper) ? TT() : 1;   // Bildschirmformate: Die Breite wächst mit der Schrift, sonst bricht der Titel mitten im Wort um
+  const titleW = () => Math.min((state.titleW || TITLEW) * titF(), CW - 112);   // nie über den rechten Rand hinaus
   { const grip = $('#titlegrip'); let gd = null;
     grip.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); gd = { x: e.clientX, w: titleW(), s: +stage.dataset.scale || 1 }; grip.classList.add('on'); grip.setPointerCapture(e.pointerId); });
     grip.addEventListener('pointermove', e => { if (!gd) return;
-      state.titleW = Math.round(Math.max(220, Math.min(CW - 112, gd.w + (e.clientX - gd.x) / gd.s)));
-      stage.style.setProperty('--titleW', state.titleW + 'px'); render(); });
+      state.titleW = Math.round(Math.max(220, Math.min(CW - 112, gd.w + (e.clientX - gd.x) / gd.s)) / titF());
+      stage.style.setProperty('--titleW', titleW() + 'px'); render(); });
     const end = () => { if (!gd) return; gd = null; grip.classList.remove('on'); render(); scheduleAuto('title'); autosave(); };
     grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
-    grip.addEventListener('dblclick', e => { e.stopPropagation(); state.titleW = null; stage.style.setProperty('--titleW', TITLEW + 'px'); render(); scheduleAuto('title'); autosave(); }); }
+    grip.addEventListener('dblclick', e => { e.stopPropagation(); state.titleW = null; stage.style.setProperty('--titleW', titleW() + 'px'); render(); scheduleAuto('title'); autosave(); }); }
   stage.addEventListener('pointerdown', e => { if (e.target.id === 'overlay' || e.target.id === 'vig' || e.target.closest('#map')) { selected = new Set(); selPlace = null; cropMode = null; render(); } });
   $('#reset').addEventListener('click', async () => { if (!confirm('Alles zurücksetzen? Tour, Fotos und Texte werden aus dieser Seite und dem Browser-Speicher entfernt.')) return;
-    try { localStorage.removeItem(KEY); } catch (e) {}
     try { await idb.keep([]); } catch (e) {}   // auch die Fotos in Originalgröße löschen – sonst bleiben sie im Browser liegen
+    clearTimeout(autosaveT); try { localStorage.removeItem(KEY); } catch (e) {}   // erst jetzt: während die Datenbank arbeitet, schriebe das verzögerte Sichern die Tour zurück
     location.reload(); });
   function wireDrop(el, fn) {
     const input = el.querySelector('input');
@@ -3226,8 +3378,10 @@ main { position:relative; overflow:hidden; background:#08111a; }
     el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); fn(e.dataTransfer.files); });
     input.addEventListener('change', () => { const fs = [...input.files]; input.value = ''; fn(fs); });
   }
-  stage.addEventListener('dragover', e => e.preventDefault());
-  stage.addEventListener('drop', e => { e.preventDefault(); const fs = [...e.dataTransfer.files]; const ph = fs.filter(f => f.type.startsWith('image/') || /\.(heic|heif|json)$/i.test(f.name)), tr = fs.filter(f => /\.(fit|gpx|tcx)$/i.test(f.name)), zp = fs.filter(f => /\.zip$/i.test(f.name)); if (ph.length) addPhotos(ph); if (tr.length) addTourFiles(tr); for (const f of zp) loadZipFile(f); });
+  // Dateien dürfen überall landen – neben einem Feld würde der Browser sie sonst selbst öffnen und die App verlassen
+  const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener('drop', e => { if (e.defaultPrevented || !hasFiles(e)) return; e.preventDefault(); const fs = [...e.dataTransfer.files]; const ph = fs.filter(f => f.type.startsWith('image/') || /\.(heic|heif|json)$/i.test(f.name)), tr = fs.filter(f => /\.(fit|gpx|tcx)$/i.test(f.name)), zp = fs.filter(f => /\.zip$/i.test(f.name)); if (ph.length) addPhotos(ph); if (tr.length) addTourFiles(tr); for (const f of zp) loadZipFile(f); });
 
   // ------------------------------------------------------------ Export (300 dpi)
   async function fontsReady() { const f = FONTS[state.font]?.css || 'Montserrat';
@@ -3250,49 +3404,59 @@ main { position:relative; overflow:hidden; background:#08111a; }
     g.fillStyle = T.bg; g.fillRect(0, 0, W, H);
     // Karte in hoher Auflösung rendern
     if (map) {
-      const ratio = Math.min(S, 4); const old = basePixelRatio ?? (basePixelRatio = map.getPixelRatio ? map.getPixelRatio() : window.devicePixelRatio);
+      const old = basePixelRatio ?? (basePixelRatio = map.getPixelRatio ? map.getPixelRatio() : window.devicePixelRatio);
       say('Karte wird in Druckauflösung gerendert …');
-      try { map.setPixelRatio(ratio); await new Promise(r => { map.once('idle', r); map.triggerRepaint(); setTimeout(r, 4000); }); g.drawImage(map.getCanvas(), 0, 0, W, H); }
-      finally { map.setPixelRatio(old); }
+      // Verliert die Grafikkarte bei sehr großen Postern den Speicher, wäre die Karte leer: dann mit halber Auflösung noch einmal
+      let lost = false; const onLost = () => { lost = true; }; map.on('webglcontextlost', onLost);
+      try { for (let ratio = S; ; ratio /= 2) { lost = false; map.setPixelRatio(ratio);
+          // Auf „idle“ hin färbt die App die Karte um und ergänzt Ebenen (nach einem Stilwechsel): dann auf das nächste „idle“ warten
+          const ende = Date.now() + 20000; let done;
+          do done = await new Promise(r => { map.once('idle', () => r(true)); map.triggerRepaint(); setTimeout(() => r(false), ende - Date.now()); });
+          while (done && (neuerStil || !map.loaded()) && Date.now() < ende);
+          if (lost && ratio > 1) { await new Promise(r => { map.once('webglcontextrestored', r); setTimeout(r, 5000); }); continue; }
+          if (!done) console.warn('Karte war nach 20 s noch nicht vollständig geladen'); break; }
+        g.drawImage(map.getCanvas(), 0, 0, W, H); }
+      finally { map.off('webglcontextlost', onLost); map.setPixelRatio(old); }
     }
     // Vignette
     const vA = vigA(); const vigH = parseFloat(stage.style.getPropertyValue('--vigH')) || 480; const vg = g.createLinearGradient(0, 0, 0, P(vigH)); vg.addColorStop(0, `rgba(${T.vig},${vA})`); vg.addColorStop(.45, `rgba(${T.vig},${vA * .8})`); vg.addColorStop(1, `rgba(${T.vig},0)`); g.fillStyle = vg; g.fillRect(0, 0, W, P(vigH));
     // Stil Tusche: Berg- und Waldsymbole unter der Route (dasselbe SVG wie am Bildschirm)
     if (T.ink && map && hillsCache.svg) { const hb = new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CW} ${CH}" width="${W}" height="${H}">${hillsCache.svg}</svg>`], { type: 'image/svg+xml' });
       try { const hi = await loadImg(URL.createObjectURL(hb)); g.drawImage(hi, 0, 0, W, H); } catch (e) { console.warn('Bergsymbole', e); } }
-    // Route über dem Verlauf: nach der Vignette erneut zeichnen, damit sie oben sichtbar bleibt
+    // Transferlinien und Route über dem Verlauf: nach der Vignette erneut zeichnen, damit sie oben sichtbar bleiben (wie routeTopTransfers und renderRouteTop)
+    if (map) for (const t of state.transfers || []) { const lim = T.ink ? Infinity : vigH + 10; let open = false; g.beginPath();
+      for (const c of transferArc(t, 64)) { const q = map.project(c); if (!(q.y < lim && q.x > -50 && q.x < CW + 50)) { open = false; continue; }
+        if (open) g.lineTo(P(q.x), P(q.y)); else g.moveTo(P(q.x), P(q.y)); open = true; }
+      g.lineCap = 'butt'; g.setLineDash([]); g.strokeStyle = T.halo; g.lineWidth = P(6); g.globalAlpha = .6; g.stroke();
+      g.setLineDash([P(5.2), P(5.7)]); g.strokeStyle = T.cap; g.lineWidth = P(2.6); g.globalAlpha = .85; g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
     if (map && state.stages.length) {
       const lim = T.ink ? Infinity : vigH + 10; const seg = [];
       let cur = null;
-      for (const st of state.stages) { for (const p of st.points) { const q = map.project([p[1], p[0]]);
+      for (const st of state.stages) { for (const c of routeLine(st)) { const q = map.project(c);
         if (q.y < lim && q.x > -50 && q.x < CW + 50) { (cur = cur || (seg.push([]), seg.at(-1))).push([P(q.x), P(q.y)]); } else cur = null; } cur = null; }
-      for (const pass of [[T.halo, 9, .9], [T.accent, 5, 1]]) { g.strokeStyle = pass[0]; g.lineWidth = P(pass[1]); g.globalAlpha = pass[2]; g.lineCap = 'round'; g.lineJoin = 'round';
+      for (const pass of [[T.halo, 9, .9], [T.accent, 5, 1]]) { g.strokeStyle = pass[0]; g.lineWidth = P(pass[1]); g.globalAlpha = pass[2]; g.lineCap = pass[0] === T.halo ? 'butt' : 'round'; g.lineJoin = 'round';   // Kontur gerade, siehe renderRouteTop
         for (const s of seg) { if (s.length < 2) continue; g.beginPath(); g.moveTo(s[0][0], s[0][1]); for (let i = 1; i < s.length; i++) g.lineTo(s[i][0], s[i][1]); g.stroke(); } }
       g.globalAlpha = 1;
       for (const f of nightsGeo().features) { const q = map.project(f.geometry.coordinates); if (!(q.y < lim && q.x > -50 && q.x < CW + 50)) continue;
         const x = P(q.x), y = P(q.y);
-        if (f.properties.kind === 'night') { g.beginPath(); g.arc(x, y, P(9.5), 0, 7); g.fillStyle = T.accent; g.fill(); g.lineWidth = P(3.5); g.strokeStyle = T.halo; g.stroke();
+        if (f.properties.kind === 'night') { g.beginPath(); g.arc(x, y, P(11.25), 0, 7); g.fillStyle = T.accent; g.fill(); g.lineWidth = P(3.5); g.strokeStyle = T.halo; g.stroke();
           g.beginPath(); g.arc(x, y, P(3.4), 0, 7); g.fillStyle = '#fff'; g.fill(); }
-        else { g.beginPath(); g.arc(x, y, P(7), 0, 7); g.fillStyle = T.bg; g.fill(); g.lineWidth = P(3); g.strokeStyle = T.accent; g.stroke(); } }
+        else { g.beginPath(); g.arc(x, y, P(8.5), 0, 7); g.fillStyle = T.bg; g.fill(); g.lineWidth = P(3); g.strokeStyle = T.accent; g.stroke(); } }
     }
-    if (T.ink && map) for (const t of state.transfers || []) { const arc = transferArc(t, 64); if (arc.length < 2) continue;
-      g.beginPath(); arc.forEach((c, i) => { const q = map.project(c); i ? g.lineTo(P(q.x), P(q.y)) : g.moveTo(P(q.x), P(q.y)); });
-      g.lineCap = 'round'; g.setLineDash([]); g.strokeStyle = T.halo; g.lineWidth = P(6); g.globalAlpha = .6; g.stroke();
-      g.setLineDash([P(5.2), P(5.7)]); g.strokeStyle = T.cap; g.lineWidth = P(2.6); g.globalAlpha = .9; g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
     // Stil Tusche: Ortsnamen entlang der Route, Regionen, Kompassrose, Maßstab – dasselbe SVG wie am Bildschirm
     if (T.ink && map) { const ov = new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CW} ${CH}" width="${W}" height="${H}"><style>${await svgFontCss()}</style>${inkOverlaySvg()}</svg>`], { type: 'image/svg+xml' });
       try { const oi = await loadImg(URL.createObjectURL(ov)); g.drawImage(oi, 0, 0, W, H); } catch (e) { console.warn('Tusche-Overlay', e); } }
     // Titelblock
-    const x0 = P(56); g.fillStyle = T.accent; g.fillRect(x0, P(53), P(28), P(2));
-    // Halo in Posterfarbe hinter allen Titeltexten (weicher Schatten + dünne Kontur) – lesbar auch über Kartenbeschriftung
-    const textH = (t, x, y) => g.fillText(t, x, y); const spacedH = (t, x, y, gap) => spaced(g, t, x, y, gap);
-    const ink = !!T.ink;   // Stil "Tusche": gesperrte Kapitalen, Kursive – Maße wie im Bildschirm-CSS (#stage.ink)
-    if (ink) { g.font = `italic 500 ${Math.round(14 * S * TS())}px ${fontStack()}`; g.textBaseline = 'top'; spacedH(state.date || '', x0 + P(40), P(47), P(.12 * 14 * TS())); }
-    else { g.font = F(700, 12); g.textBaseline = 'top'; spacedH(state.date || '', x0 + P(40), P(48), P(3.6 * TS())); }
-    const tPx = ink ? 56 : 80, tLh = ink ? 1.08 : .92, tGap = ink ? .16 * tPx * TT() : 0;
-    g.fillStyle = T.text; g.font = F(ink ? 500 : 900, tPx, false); g.textBaseline = 'alphabetic';
-    // Breite einer Zeile inkl. Sperrung (Tusche) – so brechen die Zeilen wie am Bildschirm
-    const mw = t => ink ? [...t.toUpperCase()].reduce((a, ch) => a + g.measureText(ch).width + P(tGap), 0) : g.measureText(t).width;
+    // Höhen kommen aus dem Bildschirm-Layout, die Grundlinie aus der Schrift selbst – so sitzt der Text in jeder Schrift und Größe wie am Bildschirm
+    const x0 = P(56), ink = !!T.ink;   // Stil "Tusche": gesperrte Kapitalen, Kursive – Maße wie im Bildschirm-CSS (#stage.ink)
+    const base = lh => { const m = g.measureText('x'), a = m.fontBoundingBoxAscent; return (lh + (a == null ? .72 * /([\d.]+)px/.exec(g.font)[1] : a - m.fontBoundingBoxDescent)) / 2; };   // Grundlinie in einer CSS-Zeile der Höhe lh; Firefox kennt die Maße erst seit 116
+    const tTop = $('#title').offsetTop, dateH = P($('#title .date').offsetHeight); g.textBaseline = 'alphabetic';
+    g.fillStyle = T.accent; g.fillRect(x0, P(tTop) + dateH / 2 - P(ink ? .5 : 1), P(28), P(ink ? 1 : 2));
+    g.font = ink ? `italic 500 ${Math.round(14 * S * TS())}px ${fontStack()}` : F(700, 12); spaced(g, state.date || '', x0 + P(40), P(tTop) + base(dateH), P((ink ? .12 * 14 : .32 * 12) * TS()));
+    const tPx = ink ? 56 : 80, tLh = ink ? 1.08 : .92, tGap = P((ink ? .16 : -.02) * tPx * TT()), up = t => ink ? t.toUpperCase() : t;
+    g.fillStyle = T.text; g.font = F(ink ? 500 : 900, tPx, false);
+    // Breite einer Zeile samt Sperrung – so brechen die Zeilen wie am Bildschirm
+    const mw = t => g.measureText(up(t)).width + [...up(t)].length * tGap;
     // Zeilen wie am Bildschirm umbrechen: an eigenen Umbrüchen und an der eingestellten Textbreite
     const wrapT = (txt, maxW) => { const out = [];
       const hard = w => { let cur = '';            // ein einzelnes Wort, das breiter ist als der Textkasten
@@ -3304,24 +3468,20 @@ main { position:relative; overflow:hidden; background:#08111a; }
           else line = mw(test) > maxW ? hard(test) : test; }
         out.push(line); }
       return out; };
-    const tsz = tPx * TT(), tl = wrapT(state.title, P(titleW()));
-    const hTop = 90 + (ink ? -4 : 0);   // Oberkante des Titelblocks wie am Bildschirm (margin-top 22 statt 26)
-    tl.forEach((l, i) => ink ? spacedH(l.toUpperCase(), x0, P(hTop + i * tsz * tLh + tsz * tLh * .5 + tsz * .33), P(tGap)) : textH(l, x0 - P(4), P(hTop + tsz * .92 * .78 + i * tsz * .925)));
-    const sPx = ink ? 18 : 16, sLh = ink ? 25 : 22, sOff = ink ? 19 : 17;
-    const subY = 93 + (ink ? -4 : 0) + tl.length * tsz * tLh + 14 + sOff * TS();   // wie im Bildschirm-Layout: Untertitel folgt dem Titel (Zeilenzahl, Größe)
+    const tsz = tPx * TT(), lhT = P(tsz * tLh);
+    wrapT(state.title, P(titleW()) + .5).forEach((l, i) => spacedKern(g, up(l), x0 - P(titleBear() * tsz), P(tTop + $('#title .h').offsetTop) + i * lhT + base(lhT), tGap));
+    const sPx = ink ? 18 : 16, lhS = P(sPx * 1.4 * TS());
     g.fillStyle = T.sub; g.font = ink ? `italic 400 ${Math.round(sPx * S * TS())}px ${fontStack()}` : F(400, sPx);
     const mwPlain = t => g.measureText(t).width;
-    const subLines = (() => { const out = []; for (const raw of String(state.subline || '').split('\n')) { let line = ''; for (const w of raw.split(' ')) { const test = line ? line + ' ' + w : w; if (line && mwPlain(test) > P(titleW())) { out.push(line); line = w; } else line = test; } out.push(line); } return out; })();
-    subLines.forEach((l, i) => textH(l, x0, P(subY + i * sLh * TS())));
-    let x = x0; const nSub = subLines.filter(Boolean).length;
-    const statsTop = subY - sOff * TS() + nSub * sLh * TS() + 24;   // wie am Bildschirm: 24 px unter dem Untertitel
-    const stats = state.stats || [];
+    const subLines = (() => { const out = []; for (const raw of String(state.subline || '').split('\n')) { let line = ''; for (const w of raw.split(' ')) { const test = line ? line + ' ' + w : w; if (line && mwPlain(test) > P(titleW()) + .5) { out.push(line); line = w; } else line = test; } out.push(line); } return out; })();
+    subLines.forEach((l, i) => g.fillText(l, x0, P(tTop + $('#title .sub').offsetTop) + i * lhS + base(lhS)));
+    let x = x0; const statsTop = $('#stats').offsetTop, stats = state.stats || [], sSp = $('#stats span');
     stats.forEach(([n, l], si) => {
-      g.fillStyle = T.text; g.font = F(ink ? 500 : 800, 38, false); textH(n, x, P(statsTop + 34 * TT())); const wn = g.measureText(n).width;
-      g.fillStyle = T.muted; g.font = F(500, ink ? 10.5 : 11); g.textBaseline = 'top'; const lx = spacedH(ink ? l.toUpperCase() : l, x, P(statsTop + 44 * TT()), P((ink ? 2.5 : 2.4) * TS())); g.textBaseline = 'alphabetic';
+      g.fillStyle = T.text; g.font = F(ink ? 500 : 800, 38, false); g.fillText(n, x, P(statsTop) + base(P(38 * TT()))); const wn = g.measureText(n).width;
+      g.fillStyle = T.muted; g.font = F(ink ? 500 : 400, ink ? 10.5 : 11); const lx = spaced(g, up(l), x, P(statsTop + sSp.offsetTop) + base(P(sSp.offsetHeight)), P((ink ? 2.5 : 2.4) * TS()));
       x += Math.max(wn, lx - x) + P(28);
-      if (si < stats.length - 1) { g.fillStyle = T.line; g.fillRect(x, P(statsTop + 4), P(1), P(44 * TT())); }   // am Bildschirm hat die letzte Kennzahl keinen Strich
-      x += P(28);
+      if (si < stats.length - 1) { g.fillStyle = ink ? T.muted : T.line; g.fillRect(x, P(statsTop), P(1), P(sSp.offsetTop + sSp.offsetHeight)); }   // am Bildschirm hat die letzte Kennzahl keinen Strich
+      x += P(29);
     });
     // Ortsnamen und Nummern-Pins: am Bildschirm liegen sie unter den Fotos – im Export war es umgekehrt
     // Pins
@@ -3342,7 +3502,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
       for (const d of pinsEl.children) { const px = P(parseFloat(d.style.left)), py = P(parseFloat(d.style.top));
         g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = P(8); g.shadowOffsetY = P(4); pill(g, px, py, d.textContent, T.pinBg, T.pinFg); g.restore(); } }
     // Ortsnamen
-    if (map) for (const p of shownPlaces()) { if (!p.text) continue; const pt = map.project([p.lon, p.lat]); const x = P(pt.x + p.dx), y = P(pt.y + p.dy);
+    if (map) for (const p of shownPlaces()) { const el = placesEl.querySelector(`[data-key="${p.key}"]`); if (!p.text || !el) continue; const x = P(parseFloat(el.style.left)), y = P(parseFloat(el.style.top));
       g.font = (T.ink ? 'italic ' : '') + F(p.kind === 'night' ? (T.ink ? 600 : 700) : (T.ink ? 500 : 600), 17); g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = P(3); g.strokeStyle = T.halo;
       // eingestellte Breite: Zeilen wie am Bildschirm umbrechen, Zeilenabstand wie im CSS (1.25)
       let lines = [p.text];
@@ -3355,13 +3515,14 @@ main { position:relative; overflow:hidden; background:#08111a; }
       g.textBaseline = 'alphabetic'; }
     // Fotos
     for (const p of state.photos) {
-      const src = originals.get(p.id); const im = await loadImg(src ? URL.createObjectURL(src) : p.thumb, !!src);
+      const src = originals.get(p.id); const im = await loadImg(src ? URL.createObjectURL(src) : p.thumb, !!src).catch(() => { throw new Error(`Foto ${p.num} (${p.name}) lässt sich nicht lesen – bitte entfernen und neu hinzufügen`); });
       const bx = P(p.x), by = P(p.y), bw = P(p.w), bh = P(p.h);
       const fr = FR(), R = P(frRadius()), mat = P(fr.mat), fray = P(fr.fray);
+      const aussen = !mat ? R : R >= mat ? R + mat : R + mat * (1 + (R / mat - 1) ** 3);   // Ecke des Passepartouts, gerechnet wie box-shadow mit Ausdehnung
       // Schatten (+ Passepartout mit Haarlinie und Eckmarken)
       // Tusche: gezeichneter Rahmen folgt nach dem Foto (gleicher Pfad wie am Bildschirm)
-      if (!T.ink)       { g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = P(30); g.shadowOffsetY = P(14); rr(g, bx - mat, by - mat, bw + 2 * mat, bh + 2 * mat, mat ? R * .4 : R); g.fillStyle = '#000'; g.fill(); g.restore(); }
-      if (mat) { rr(g, bx - mat, by - mat, bw + 2 * mat, bh + 2 * mat, T.ink ? 0 : R * .4); g.fillStyle = T.bg; g.fill(); if (!T.ink) { g.lineWidth = P(1); g.strokeStyle = T.line; g.stroke(); }
+      if (!T.ink)       { g.save(); [g.shadowOffsetY, g.shadowBlur, g.shadowColor] = [P(SHADOW()[0]), P(SHADOW()[1]), SHADOW()[2]]; rr(g, bx - mat, by - mat, bw + 2 * mat, bh + 2 * mat, aussen); g.fillStyle = '#000'; g.fill(); g.restore(); }
+      if (mat) { rr(g, bx - mat, by - mat, bw + 2 * mat, bh + 2 * mat, T.ink ? 0 : aussen); g.fillStyle = T.bg; g.fill(); if (!T.ink) { g.lineWidth = P(1); g.strokeStyle = T.line; g.stroke(); }
         if (fr.marks) { const k = P(12), o = mat + P(7); g.strokeStyle = T.accent; g.lineWidth = P(1.5); g.beginPath(); g.moveTo(bx - o, by - o + k); g.lineTo(bx - o, by - o); g.lineTo(bx - o + k, by - o); g.moveTo(bx + bw + o - k, by + bh + o); g.lineTo(bx + bw + o, by + bh + o); g.lineTo(bx + bw + o, by + bh + o - k); g.stroke(); } }
       // Foto samt Farbabstimmung, Bildunterschrift und Nummer in eine Zwischenfläche zeichnen – dann ggf. ausgefranst maskieren
       const off = document.createElement('canvas'); off.width = Math.round(bw); off.height = Math.round(bh); const o = off.getContext('2d');
@@ -3374,11 +3535,14 @@ main { position:relative; overflow:hidden; background:#08111a; }
           o.globalCompositeOperation = 'saturation'; o.globalAlpha = 1; o.fillStyle = '#808080'; o.fillRect(0, 0, bw, bh);
           o.globalCompositeOperation = 'overlay'; o.globalAlpha = .15; o.drawImage(im, ox, oy, iw, ih); }
         o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; }
-      const gh = 70 * Math.max(1, TS()); const cg = o.createLinearGradient(0, bh - P(gh), 0, bh); cg.addColorStop(0, 'rgba(6,12,18,0)'); cg.addColorStop(1, 'rgba(6,12,18,.85)'); o.fillStyle = cg; o.fillRect(0, bh - P(gh), bw, P(gh));
+      const cap = p.caption ?? autoCaption(p), gh = 26 * Math.max(1, TS()) + 14.4 * TS() + 12;   // Verlauf so hoch wie das Textfeld am Bildschirm
+      if (cap) { const cg = o.createLinearGradient(0, bh - P(gh), 0, bh); cg.addColorStop(0, 'rgba(6,12,18,0)'); cg.addColorStop(1, 'rgba(6,12,18,.6)'); o.fillStyle = cg; o.fillRect(0, bh - P(gh), bw, P(gh)); }
       const Fc = px => (T.ink ? 'italic ' : '') + F(500, px);
-      o.fillStyle = '#e6edf3'; let fs = 12; o.font = Fc(fs); const cap = p.caption ?? autoCaption(p); while (fs > 8.5 && o.measureText(cap).width > bw - P(28)) { fs -= .5; o.font = Fc(fs); }
-      o.fillText(cap, P(14), bh - P(14));
-      pill(o, P(12 + 13 * TS()), P(12 + 13 * TS()), p.star ? p.num + ' ★' : String(p.num), p.star ? '#f2b632' : T.pill, p.star ? '#1c1a12' : '#fff');   // Highlight wie am Bildschirm
+      o.fillStyle = '#fff'; let fs = 12; o.font = Fc(fs); while (fs > 8.5 && o.measureText(cap).width > bw - P(28)) { fs -= .5; o.font = Fc(fs); }
+      let ct = cap; if (o.measureText(cap).width > bw - P(28)) { const z = [...cap]; do ct = z.join('') + '…'; while (o.measureText(ct).width > bw - P(28) && z.pop()); }   // zu lang: endet wie am Bildschirm mit „…“
+      o.save(); o.shadowColor = 'rgba(6,12,18,.6)'; o.shadowBlur = P(3); o.shadowOffsetY = P(1); o.fillText(ct, P(14), bh - P(12 + 3 * TS())); o.restore();
+      const nt = p.star ? p.num + ' ★' : String(p.num); o.font = F(700, 13); const nw = Math.max(P(26 * TS()), o.measureText(nt).width + P(16 * TS()));
+      pill(o, P(12) + nw / 2, P(12 + 13 * TS()), nt, p.star ? T.accent : T.pill, p.star ? starFg() : '#fff');   // Highlight wie am Bildschirm
       if (fray > 0) { try { const mk = await loadImg('data:image/svg+xml;base64,' + btoa(frayMask(Math.round(bw), Math.round(bh), Math.round(fray), R, seedOf(p.id)))); o.globalCompositeOperation = 'destination-in'; o.drawImage(mk, 0, 0, bw, bh); o.globalCompositeOperation = 'source-over'; } catch (e) { console.warn('Maske', e); } }
       const cutAmp = inkCutAmp(), cutD = cutAmp > 0 && !(fray > 0) ? inkCut(p.w, p.h, seedOf(p.id), cutAmp) : '';
       if (cutD) { try { const mk = await loadImg('data:image/svg+xml;base64,' + btoa(inkCutMask(bw, bh, cutD, p.w, p.h))); o.globalCompositeOperation = 'destination-in'; o.drawImage(mk, 0, 0, bw, bh); o.globalCompositeOperation = 'source-over'; } catch (e) { console.warn('Schnittkante', e); } }
@@ -3388,16 +3552,21 @@ main { position:relative; overflow:hidden; background:#08111a; }
         if (f.inner) { g.globalAlpha = .8; g.lineWidth = .7; g.stroke(new Path2D(f.inner)); }
         if (cutD) { g.globalAlpha = 1; g.lineWidth = 1.1; g.stroke(new Path2D(cutD)); } g.restore(); }
     }
+    // Quellenangabe hochkant am rechten Rand (#credit)
+    g.save(); g.translate(P(CW - 16 - 3.5 * TS()), H - P(BH() + 14)); g.rotate(-Math.PI / 2); g.font = F(400, 7); g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.strokeStyle = T.halo; g.lineWidth = P(2); g.strokeText(credit(), 0, 0); g.fillStyle = T.muted; g.fillText(credit(), 0, 0); g.restore();
     // Verlauf über dem Profilband liegt am Bildschirm über den Fotos – hier ebenso
     if (BH()) { const bf = g.createLinearGradient(0, H - P(BH() + 46), 0, H - P(BH())); bf.addColorStop(0, `rgba(${T.vig},0)`); bf.addColorStop(1, `rgba(${T.vig},${vA * .75})`); g.fillStyle = bf; g.fillRect(0, H - P(BH() + 46), W, P(46)); }
     // Höhenprofil-Band (SVG rastern)
     if (BH()) {
     const band = new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CW} ${BH()}" width="${W}" height="${P(BH())}"><style>${await svgFontCss()}text{font-family:${fontSvg()}}</style>${$('#profile').innerHTML}</svg>`], { type: 'image/svg+xml' });
-    g.fillStyle = T.band; g.fillRect(0, H - P(BH()), W, P(BH())); g.fillStyle = T.line; g.fillRect(0, H - P(BH()), W, P(.6));
+    for (const c of [T.bg, T.band]) { g.fillStyle = c; g.fillRect(0, H - P(BH()), W, P(BH())); } g.fillStyle = T.line; g.fillRect(0, H - P(BH()), W, P(.6));
     try { const bi = await loadImg(URL.createObjectURL(band)); g.drawImage(bi, 0, H - P(BH()), W, P(BH())); } catch (e) { console.warn('Profil', e); }
     }
     return c;
   }
+  // Sperrung mit erhaltener Unterschneidung (Safari kennt ctx.letterSpacing nicht)
+  function spacedKern(g, txt, x, y, gap) { const a = [...txt]; a.forEach((ch, i) => g.fillText(ch, x + g.measureText(a.slice(0, i + 1).join('')).width - g.measureText(ch).width + i * gap, y)); }
   function spaced(g, txt, x, y, gap) { for (const ch of txt) { g.fillText(ch, x, y); x += g.measureText(ch).width + gap; } return x; }
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function pill(g, cx, cy, txt, bg, fg) { const t = TS(); g.font = F(700, 13); const w = Math.max(P(26 * t), g.measureText(txt).width + P(16 * t)); rr(g, cx - w / 2, cy - P(13 * t), w, P(26 * t), P(13 * t)); g.fillStyle = bg; g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, cx, cy); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; }
@@ -3421,10 +3590,21 @@ main { position:relative; overflow:hidden; background:#08111a; }
   // Canvas -> Blob mit Zeitlimit; Safari liefert bei sehr großen Flächen (z. B. 40 × 60 cm = 33 MP) für PNG still null oder wirft
   const canvasBlob = (c, type, q, ms = 120000) => new Promise(r => { let done = false; const fin = b => { if (!done) { done = true; r(b || null); } };
     try { c.toBlob(fin, type, q); } catch (e) { console.warn('toBlob', e); fin(null); } setTimeout(() => fin(null), ms); });
+  // Auflösung in den Dateikopf schreiben. Ohne Angabe nehmen Bildprogramme und Druckdienste 72 dpi an, A3 wäre dann 1,24 × 1,75 m groß
+  async function mit300dpi(b) {
+    if (!b || isPx(state.paper)) return b;
+    const k = new Uint8Array(await b.slice(0, 33).arrayBuffer()), neu = (...teile) => new Blob([...teile, b.slice(33)], { type: b.type });
+    if (b.type === 'image/jpeg' && k[6] === 74 && k[9] === 70) { k.set([1, 1, 44, 1, 44], 13); return neu(k); }   // JFIF: Einheit dpi, 300 × 300
+    if (b.type === 'image/png') return neu(k, new Uint8Array([0, 0, 0, 9, 112, 72, 89, 115, 0, 0, 46, 35, 0, 0, 46, 35, 1, 120, 165, 63, 118]));   // pHYs direkt nach IHDR: 11811 Pixel je Meter samt Prüfsumme
+    return b;
+  }
+  $('#expjpg').addEventListener('click', async () => { if (!exportOk()) return; try { say('Rendert …'); const c = await renderPrint(); say(`JPEG wird kodiert (${c.width} × ${c.height} px) …`);
+    const b = await mit300dpi(await canvasBlob(c, 'image/jpeg', .95)); if (!b) throw new Error('Bild konnte nicht kodiert werden – kleineres Format wählen');
+    download(b, fname() + '_' + state.paper + '.jpg'); say(`JPEG gespeichert (${(b.size / 1048576).toFixed(1)} MB, Qualität 95 %).`, 'ok'); } catch (e) { say('Fehler: ' + e.message, 'err'); console.error(e); } });
   $('#expng').addEventListener('click', async () => { if (!exportOk()) return; try { say('Rendert …'); const c = await renderPrint();
     const mp = (c.width * c.height / 1e6).toFixed(0); say(`PNG wird kodiert (${c.width} × ${c.height} px, ${mp} MP) …`);
-    let b = await canvasBlob(c, 'image/png'), ext = 'png';
-    if (!b) { say('PNG war in diesem Browser nicht möglich (Bild zu groß) – speichert als JPEG mit 95 % …'); b = await canvasBlob(c, 'image/jpeg', .95); ext = 'jpg'; }
+    let b = await mit300dpi(await canvasBlob(c, 'image/png')), ext = 'png';
+    if (!b) { say('PNG war in diesem Browser nicht möglich (Bild zu groß) – speichert als JPEG mit 95 % …'); b = await mit300dpi(await canvasBlob(c, 'image/jpeg', .95)); ext = 'jpg'; }
     if (!b) throw new Error(`Bild konnte nicht kodiert werden (${c.width} × ${c.height} px ist für diesen Browser zu groß – kleineres Format wählen oder Chrome/Firefox nutzen)`);
     download(b, fname() + '_' + state.paper + '.' + ext); say(ext === 'png' ? `PNG gespeichert (${(b.size / 1048576).toFixed(0)} MB).` : `Als JPEG gespeichert (${(b.size / 1048576).toFixed(0)} MB, 95 %) – PNG war für diesen Browser zu groß.`, 'ok');
   } catch (e) { say('Fehler: ' + e.message, 'err'); console.error(e); } });
@@ -3498,17 +3678,25 @@ main { position:relative; overflow:hidden; background:#08111a; }
       render(); say(`Projekt „${f.name}“ geladen – ${n} Foto(s) in Originalgröße.`, 'ok'); } catch (e) { say('Projekt nicht lesbar: ' + e.message, 'err'); } }
   $('#ldzip input').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadZipFile(f); });
   function restore(obj) {
-    if (Array.isArray(obj.stages)) obj.stages = obj.stages.filter(s => s && Array.isArray(s.points) && s.points.length > 1);   // beschädigte Projektdatei nicht ungeprüft übernehmen
+    if (!Array.isArray(obj?.stages)) throw new Error('keine Sicherung von Tourposter');   // sonst löscht jede fremde JSON-Datei die offene Tour
+    obj.stages = obj.stages.filter(s => s && Array.isArray(s.points) && s.points.length > 1);   // beschädigte Projektdatei nicht ungeprüft übernehmen
     if (!Array.isArray(obj.photos)) obj.photos = [];
     if (!Array.isArray(obj.places)) obj.places = [];
+    if (!obj.lagen || typeof obj.lagen !== 'object') obj.lagen = {};
+    // Was die Datei nicht nennt, geht auf den Ausgangswert zurück – sonst bliebe es aus der vorigen Sitzung stehen
+    for (const k of Object.keys(state)) if (!(k in obj)) { if (k in LEER) state[k] = kopie(LEER[k]); else delete state[k]; }
     Object.assign(state, obj); state.bandH = obj.bandH || null; state.showBand = obj.showBand !== false; $('#showband').checked = state.showBand; state.showPeaks = obj.showPeaks !== false; $('#showpeaks').checked = state.showPeaks; state.sport = obj.sport || null; $('#sport').value = state.sport || ''; state.showPeakMap = !!obj.showPeakMap; $('#peakmap').checked = state.showPeakMap; state.showPhotoDots = obj.showPhotoDots !== false; $('#photodots').checked = state.showPhotoDots; state.peakThr = obj.peakThr ?? null; if ($('#peakthr') && state.peakThr != null) $('#peakthr').value = state.peakThr;
     if (obj.autoAdd !== undefined) { $('#autoadd').checked = !!obj.autoAdd; syncAuto(); } state.relief = obj.relief ?? .6; state.terrain = obj.terrain !== false && state.relief > 0; $('#relief').value = Math.round(state.relief * 100); $('#reliefval').textContent = state.relief > 0 ? Math.round(state.relief * 100) + ' %' : 'aus'; state.vigA = obj.vigA ?? null; state.photoScale = obj.photoScale || 1; lastScale = state.photoScale; $('#pscale').value = Math.round(state.photoScale * 100); $('#pscaleval').textContent = Math.round(state.photoScale * 100) + ' %'; state.grade = obj.grade ?? 0; $('#grade').value = state.grade; state.transfers = Array.isArray(obj.transfers) ? obj.transfers : []; state.gap = obj.gap ?? 20; $('#gapsl').value = state.gap; $('#gapval').textContent = state.gap; state.tfSeen = Array.isArray(obj.tfSeen) ? obj.tfSeen : []; applyFont(obj.font || 'montserrat'); state.frame = Object.assign({ corners: 'sharp', mat: 8, marks: false, fray: 0, radius: 0 }, obj.frame || {}); applyTheme(state.theme || 'retro'); $('#format').value = state.format || 'portrait'; if (!PAPER[state.paper]) state.paper = 'A3'; $('#paper').value = state.paper; setFormat(state.format || 'portrait');
     if (obj.map && map) { keepView = true;   // gespeicherte Ansicht gehört zum gespeicherten Layout – nicht neu einpassen
       // jumpTo wirkt auch, während der Stil noch lädt. Früher hing das an map.once('load') – das Ereignis kommt nach
       // einem Stilwechsel aber nie wieder, dann blieb die alte Ansicht stehen und keepView sperrte „einpassen“ dauerhaft.
-      const jump = () => { map.jumpTo({ center: obj.map.center, zoom: obj.map.zoom }); state.fitZoom = obj.map.zoom; };
+      // layouting: die Kartenbewegung beim Laden darf die automatische Anordnung nicht auslösen, sonst rutschen Fotos im fertigen Poster
+      const jump = () => { layouting = true; map.jumpTo({ center: obj.map.center, zoom: obj.map.zoom }); layouting = false; state.fitZoom = obj.fitZoom ?? obj.map.zoom; };
       jump(); map.once('idle', jump); }   // keepView gilt, bis der Nutzer einpasst, das Format wechselt oder eine Tourdatei hinzufügt
-    applyFrame(); if (map) { terrainLayer(); peakLayer(); } render();
+    applyFrame(); if (map) { terrainLayer(); peakLayer(); } render(); clearTimeout(autoTimer);
+    // Fotos der vorigen Sitzung freigeben, sonst wächst der Browser-Speicher mit jedem geladenen Projekt
+    const ids = state.photos.map(p => p.id); for (const id of [...originals.keys()]) if (!ids.includes(id)) originals.delete(id);
+    idb.keep(ids).catch(() => {});
   }
   async function loadJsonFile(f) { try { restore(JSON.parse(await f.text())); afterTourChange(); say(`Layout „${f.name}“ geladen – Fotos in Originalgröße bitte erneut hinzufügen (werden anhand des Dateinamens zugeordnet).`, 'ok'); } catch (err) { say('JSON nicht lesbar: ' + err.message, 'err'); } }
   // JSON-Sicherung per Drop auf die Tour-Zone
