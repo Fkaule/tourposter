@@ -729,9 +729,9 @@ main { position:relative; overflow:hidden; background:#08111a; }
     for (const [k, p] of Object.entries(PAPER)) { if (p[2] !== grp) { grp = p[2]; sel.insertAdjacentHTML('beforeend', `<optgroup label="${{ DIN: 'DIN', Poster: 'Posterdruck (cm)', Screen: 'Bildschirm / Handy (px)' }[grp]}"></optgroup>`); }
       sel.lastElementChild.insertAdjacentHTML('beforeend', `<option value="${k}"${k === 'A3' ? ' selected' : ''}>${p[3]?.label || (grp === 'DIN' ? k + ' · ' : '') + (p[0] % 10 || p[1] % 10 ? p[0] + ' × ' + p[1] + ' mm' : p[0] / 10 + ' × ' + p[1] / 10 + ' cm')}</option>`); } }
   let S = 3508 / 1123;                         // Druckfaktor (Canvas-px -> Druck-px), je nach Papiergröße
-  const state = { terrain: true, relief: .6, format: 'portrait', paper: 'A3', bandH: null, showBand: true, grade: 0, font: 'montserrat', photoScale: 1, frame: { corners: 'sharp', mat: 8, marks: false, fray: 0 }, gap: 20, stages: [], transfers: [], tfSeen: [], photos: [], places: [], date: '', title: '', subline: '', stats: [] };
-  const LEER = structuredClone(state);         // Ausgangswerte, siehe restore()
-  $('#paper').addEventListener('change', e => { state.paper = e.target.value; setFormat(state.format); });
+  const state = { terrain: true, relief: .6, format: 'portrait', paper: 'A3', bandH: null, showBand: true, grade: 0, font: 'montserrat', photoScale: 1, frame: { corners: 'sharp', mat: 8, marks: false, fray: 0 }, gap: 20, stages: [], transfers: [], tfSeen: [], photos: [], places: [], lagen: {}, date: '', title: '', subline: '', stats: [] };
+  const kopie = o => JSON.parse(JSON.stringify(o)), LEER = kopie(state);         // Ausgangswerte, siehe restore()
+  $('#paper').addEventListener('change', e => wechselFormat(state.format, e.target.value));
   const originals = new Map();                 // photo.id -> File
   let selected = new Set(); const isSel = id => selected.has(id);
   let cropMode = null;
@@ -871,7 +871,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     if ($('#vigaval')) setTimeout(vigLabel, 0);
     stage.classList.toggle('ink', !!T.ink); stage.style.setProperty('--pinkl', T.inkLine || T.accent);
     const st = stage.style; st.setProperty('--pa', T.accent); st.setProperty('--psh', `0 ${SHADOW()[0]}px ${SHADOW()[1]}px ${SHADOW()[2]}`); st.setProperty('--pstar', starFg()); st.setProperty('--pvigA', vigA()); applyGrade(); st.setProperty('--pbg', T.bg); st.setProperty('--pvig', T.vig); st.setProperty('--ptext', T.text); st.setProperty('--pcap', T.cap); st.setProperty('--psub', T.sub); st.setProperty('--pmuted', T.muted); st.setProperty('--pband', T.band); st.setProperty('--pline', T.line); st.setProperty('--phalo', T.halo); st.setProperty('--ppill', T.pill);
-    if (map && prev.map !== T.map) { fallback = false; map.setStyle(T.map); map.once('styledata', () => setTimeout(() => { addRouteLayers(); terrainLayer(); peakLayer(); }, 300)); }
+    if (map && prev.map !== T.map) { fallback = false; neuerStil = true; map.setStyle(T.map); }   // Route, Relief und Gipfel ergänzt initMap(), sobald der Stil da ist
     else if (map && map.getSource && map.getSource('route')) addRouteLayers();
     render();
   }
@@ -881,7 +881,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
   $('#theme').addEventListener('change', e => { pickTheme(e.target.value); if (map && map.isStyleLoaded()) { terrainLayer(); peakLayer(); } });
 
   // ------------------------------------------------------------ Karte
-  let map = null, fallback = false;
+  let map = null, fallback = false, neuerStil = false;   // neuerStil: gewählt, aber noch nicht angekommen
   // Größte Kartenfläche je Seite: MapLibre begrenzt von sich aus auf 4096 px, das reicht nicht einmal für A3 in 300 dpi.
   // Was die Grafikkarte nicht schafft, nimmt MapLibre selbst zurück; Handys und Tablets bleiben beim alten Wert (Speicher).
   const MAPMAX = matchMedia('(pointer: fine)').matches ? 16384 : 4096;
@@ -890,7 +890,11 @@ main { position:relative; overflow:hidden; background:#08111a; }
     map.once('load', () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));   // eingeklappt: die Quellen stehen auf dem Poster selbst (#credit)
     map.on('load', () => { addRouteLayers(); if (state.stages.length) fitRoute(); }); map.on('click', mapClickSetPos);
     map.on('mousemove', e => { if (!setPosFor || !state.stages.length) return; const [la, lo] = nearestOnRoute(e.lngLat.lat, e.lngLat.lng); const d = distOf(la, lo); if (d != null) hoverProfile(d, false); });
-    map.on('mouseout', () => { if (setPosFor) clearHover(); }); map.on('moveend', () => { if (!layouting) scheduleAuto('map'); autosave(); });
+    map.on('mouseout', () => { if (setPosFor) clearHover(); }); 
+    // moveend kommt auch, wenn nur die Kartengröße neu gesetzt wird (Export, Ansichtszoom, Fenster). Dann hat sich nichts bewegt, und die Fotos bleiben liegen
+    let lage = ''; map.on('moveend', () => { const c = map.getCenter(), neu = [c.lng, c.lat, map.getZoom()].map(v => v.toFixed(6)).join(); if (neu !== lage && !layouting) scheduleAuto('map'); lage = neu; autosave(); });
+    // Ein neuer Kartenstil wirft die eigenen Ebenen weg, bei langsamem Netz erst Sekunden nach dem Wechsel. Deshalb hier nachsehen, ob sie fehlen
+    map.on('styledata', () => { if (!map.getSource('route')) setTimeout(() => { if (map.getSource('route') || !map.getStyle()) return; neuerStil = false; calmMap(); addRouteLayers(); }); });
     window.__map = map;   // für Tests
     map.on('idle', () => titleBlocker()); map.on('load', () => titleBlocker());
     map.on('moveend', () => { titleBlocker(); const r = map.getSource('route'); if (r && Math.abs(map.getZoom() - routeGeo.z) > .04) r.setData(routeGeo()); });
@@ -903,7 +907,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     let srcT = 0;   // sourcedata feuert beim Pannen/Zoomen laufend – gebündelt auswerten
     map.on('sourcedata', e => { if (!e.isSourceLoaded) return; clearTimeout(srcT); srcT = setTimeout(() => { if (fillPlaceNames()) render(); }, 400); });
     map.on('error', e => {
-      const msg = e?.error?.message || '';
+      const msg = e?.error?.message || ''; if (!e?.sourceId) neuerStil = false;
       if (e?.sourceId === 'dem') { if (!demWarned) { demWarned = true; say('Höhendaten für das Geländerelief nicht erreichbar – Relief bleibt aus, die Karte funktioniert normal.', 'warn'); } }
       // Ersatzkarte nur, wenn der Stil selbst fehlt. Fehler einzelner Kacheln tragen eine sourceId – sie dürfen nicht die ganze Karte kosten.
       else if (!fallback && !e?.sourceId && !map.getStyle()) { fallback = true; say('Kartenstil nicht erreichbar (offline?) – Route wird ohne Karte gezeigt.', 'err'); map.setStyle({ version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': T.bg } }] }); map.once('styledata', () => setTimeout(addRouteLayers, 200)); }
@@ -1096,6 +1100,8 @@ main { position:relative; overflow:hidden; background:#08111a; }
     map.addLayer({ id: 'pts-night', type: 'circle', source: 'pts', filter: ['==', ['get', 'kind'], 'night'], paint: { 'circle-radius': 9.5, 'circle-color': T.accent, 'circle-stroke-color': T.halo, 'circle-stroke-width': 3.5 } });
     map.addLayer({ id: 'pts-night2', type: 'circle', source: 'pts', filter: ['==', ['get', 'kind'], 'night'], paint: { 'circle-radius': 3.4, 'circle-color': '#fff' } });
     transferLayers(); terrainLayer(); peakLayer();
+    // Gipfel über die Route, auch wenn sie zuerst da waren. Die unsichtbaren Sperrflächen bleiben ganz oben: Was oben liegt, wird zuerst gesetzt, Gipfelnamen weichen also aus
+    for (const id of ['peaks', 'title-block']) if (map.getLayer(id)) map.moveLayer(id);
   }
   // Quellenangabe auf dem Poster. OpenStreetMap verlangt im Druck die ausgeschriebene Adresse (Attribution Guidelines, „printed maps“).
   const credit = () => 'Karte © OpenMapTiles · Daten © OpenStreetMap, openstreetmap.org/copyright' + (state.terrain || (T.ink && state.inkHills !== false) ? ' · Relief: Mapzen, Copernicus EU-DEM' : '');
@@ -1151,7 +1157,8 @@ main { position:relative; overflow:hidden; background:#08111a; }
     const pts = state.stages.flatMap(s => s.points); if (!pts.length) return;
     const b = new maplibregl.LngLatBounds(); pts.forEach(p => b.extend([p[1], p[0]]));
     for (const t of state.transfers || []) for (const c of transferArc(t, 16)) b.extend(c);   // Anreise gehört mit ins Bild
-    map.fitBounds(b, { padding: { top: 360, bottom: 40 + BH(), left: 80, right: 80 }, duration: 0 });
+    const titel = Math.max(...['#title', '#stats'].map(q => $(q).offsetTop + $(q).offsetHeight));   // langer Titel oder große Schrift: Route und oberster Ortsname beginnen erst darunter
+    map.fitBounds(b, { padding: { top: Math.max(360, Math.min(titel + 24 + 28 * TS(), CH * .6)), bottom: 40 + BH(), left: 80, right: 80 }, duration: 0 });
     state.fitZoom = map.getZoom();   // Bezugsgröße: so weit darf die Automatik höchstens herauszoomen (siehe autoLayout)
   }
   $('#mapbtn').addEventListener('click', () => { const on = $('#map').classList.toggle('locked'); $('#mapbtn').classList.toggle('on', !on); stage.classList.toggle('mapmode', !on); });
@@ -1211,6 +1218,23 @@ main { position:relative; overflow:hidden; background:#08111a; }
   function setFormat(f) { state.format = f; syncSeg(); const pp = PAPER[state.paper] || PAPER.A3, L = Math.round(1123 * pp[1] / pp[0]); CW = f === 'landscape' ? L : 1123; CH = f === 'landscape' ? 1123 : L;
     stage.style.setProperty('--ts', TS().toFixed(3)); stage.style.setProperty('--tt', TT().toFixed(3)); const px = paperPx(state.paper); $('#paperhint').textContent = `${f === 'landscape' ? px[1] + ' × ' + px[0] : px[0] + ' × ' + px[1]} px${isPx(state.paper) ? '' : ' (300 dpi)'} · Seitenverhältnis ${(pp[1] / pp[0]).toFixed(2)} · Texte ×${TS().toFixed(2)} / Titel ×${TT().toFixed(2)}`;
     clampPhotos(); stage.style.width = CW + 'px'; stage.style.height = CH + 'px'; fit(); map && map.resize(); map && fitRoute(); render(); scheduleAuto('format'); }
+  // Jedes Seitenverhältnis behält seine eigene Anordnung samt Kartenausschnitt: Wer kurz „Quer“ ausprobiert, findet im Hochformat alles so wieder, wie es lag.
+  // Ein ähnliches Papierformat (A3, 30 × 40 …) übernimmt die Anordnung. Beim ersten Wechsel zwischen Hoch und Quer oder auf ein Bildschirmformat werden alle
+  // Fotos neu angeordnet, auch von Hand gesetzte und auch ohne Automatik: Sie lägen sonst auf Titel und Route und übereinander.
+  const formatArt = () => (isPx(state.paper) ? 'px' : '') + Math.round(Math.log(CW / CH) * 5);   // A3, A2, 30 × 45 … zählen als gleich
+  const formatGruppe = () => isPx(state.paper) ? formatArt() : state.format;
+  function wechselFormat(f, papier = state.paper) {
+    const alt = formatArt(), gruppe = formatGruppe(), c = map.getCenter(), tour = state.stages.map(s => Math.round(s.distance)).join();
+    state.lagen[alt] = { tour, karte: [c.lng, c.lat, map.getZoom(), state.fitZoom], fotos: state.photos.map(p => [p.id, p.x, p.y, p.w, p.h]) };
+    state.paper = papier; setFormat(f); if (formatArt() === alt) return;
+    const da = state.lagen[formatArt()]; if (da?.tour !== tour && formatGruppe() === gruppe) return;
+    clearTimeout(autoTimer);
+    if (da?.tour === tour) { const l = new Map(da.fotos.map(([id, ...r]) => [id, r.map(Number)])), [lng, lat, zoom, fz] = da.karte;
+      keepView = true; layouting = true; map.jumpTo({ center: [lng, lat], zoom }); layouting = false; state.fitZoom = fz;
+      for (const p of state.photos) if (l.has(p.id)) [p.x, p.y, p.w, p.h] = l.get(p.id);
+      clampPhotos(); render(); say('Anordnung für dieses Format wiederhergestellt.', 'ok'); if (state.photos.some(p => !l.has(p.id))) scheduleAuto('format'); }
+    else { keepView = false; fitRoute(); if (state.photos.length) { say('Fotos für dieses Format neu angeordnet. Im vorigen Format bleibt alles, wie es war.', 'ok'); autoLayout(new Set(state.photos.map(p => p.id)), { quiet: true }); } }
+  }
   window.addEventListener('resize', fit);
   $('#zoomin').addEventListener('click', () => setZoom(viewZoom * 1.25));
   $('#zoomout').addEventListener('click', () => setZoom(viewZoom / 1.25));
@@ -1249,7 +1273,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     $('#panelgrip').querySelector('.tx').textContent = on ? 'Menü zeigen' : 'Menü';
     fit(); clampPhotos?.(); render();
   });
-  $('#format').addEventListener('change', e => { keepView = false; setFormat(e.target.value); });
+  $('#format').addEventListener('change', e => { keepView = false; wechselFormat(e.target.value); });
   // ---------- Druckservice: zentrale Konfiguration (Preise, Partner, Bestellweg). Solange kein Server steht, läuft die Bestellung per E-Mail mit angehängter Druckdatei.
   // ---------- Wandvorschau: Poster maßstabsgetreu in ein Raumfoto gerechnet
   let wallImg = null, wallSizeSel = null, wallSeq = 0, wallBusy = 0;
@@ -1416,8 +1440,8 @@ main { position:relative; overflow:hidden; background:#08111a; }
   // Stil und Ausrichtung wirken direkt auf das Poster – die Vorschau zeigt danach das neu gerenderte Blatt
   const wallNeu = async () => { $('#wallinfo').textContent = 'Poster wird neu gerendert …'; await new Promise(r => setTimeout(r, 500)); await renderWallPoster(); drawWall(); };
   $('#wallstyle').addEventListener('change', e => { pickTheme(e.target.value); wallNeu(); });
-  $('#wallorient').addEventListener('change', e => { keepView = false; setFormat(e.target.value); $('#format').value = e.target.value; wallNeu(); });
-  $('#walluse').addEventListener('click', () => { const k = wallSizeSel.value; if (PAPER[k] && k !== state.paper) { state.paper = k; $('#paper').value = k; setFormat(state.format); wallNeu(); } });
+  $('#wallorient').addEventListener('change', e => { keepView = false; wechselFormat(e.target.value); $('#format').value = e.target.value; wallNeu(); });
+  $('#walluse').addEventListener('click', () => { const k = wallSizeSel.value; if (PAPER[k] && k !== state.paper) { $('#paper').value = k; wechselFormat(state.format, k); wallNeu(); } });
   // ---------- Feedback: Formular ohne Login, Versand über Web3Forms (api.web3forms.com).
   // Access Key hier eintragen (kostenlos auf web3forms.com anfordern, geht an die dort hinterlegte Mailadresse).
   // Solange er leer ist, fällt der Dialog auf einen mailto-Link zurück.
@@ -1518,7 +1542,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
   // Maske für den ausgefransten Rand (SVG mit Rauschen), Größe in px, Ausschlag a
   function frayMask(w, h, a, r, seed) { const inset = a + 1; return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><filter id="f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="${(0.9 / Math.max(6, a)).toFixed(3)}" numOctaves="3" seed="${seed}"/><feDisplacementMap in="SourceGraphic" scale="${a * 2}" xChannelSelector="R" yChannelSelector="G"/></filter><rect x="${inset}" y="${inset}" width="${w - 2 * inset}" height="${h - 2 * inset}" rx="${Math.max(0, r - inset)}" fill="#fff" filter="url(#f)"/></svg>`; }
   const seedOf = id => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1000, 7);
-  $('#formatseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; keepView = false; $('#format').value = b.dataset.v; setFormat(b.dataset.v); });
+  $('#formatseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; keepView = false; $('#format').value = b.dataset.v; wechselFormat(b.dataset.v); });
   function syncSeg() { $('#formatseg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === state.format)); }
   // Mobile Tabs
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
@@ -1890,7 +1914,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     const undated = state.photos.filter(p => !p.date).sort((a, b) => a.name.localeCompare(b.name));
     // Platz = [hinter welchem datierten Foto, Streckenkilometer]; ohne Ort ganz ans Ende
     const off = clockOffset(), dd = undated.length ? dated.map(p => photoDist(p, off)) : [], at = new Map(dated.map((p, i) => [p, [i, -1]]));
-    for (const p of undated) { const d = photoDist(p, off); at.set(p, d == null ? [dated.length, 0] : [dd.findLastIndex(x => x != null && x <= d), d]); }
+    for (const p of undated) { const d = photoDist(p, off); at.set(p, d == null ? [dated.length, 0] : [dd.reduce((k, x, i) => x != null && x <= d ? i : k, -1), d]); }
     [...dated, ...undated].sort((a, b) => at.get(a)[0] - at.get(b)[0] || at.get(a)[1] - at.get(b)[1]).forEach((p, i) => p.num = i + 1);
   }
   // Eintagestour: Datum nur anzeigen, wenn das Foto nicht am Tourtag entstanden ist
@@ -2052,14 +2076,18 @@ main { position:relative; overflow:hidden; background:#08111a; }
     const drop = st && en && sameName(st.text, en.text) && !en.edited;
     return state.places.filter(p => !p.hidden && !(drop && p.key === 'end'));
   }
+  const ortF = () => isPx(state.paper) ? TS() : 1;   // Bildschirmformate: Der Abstand zum Punkt wächst mit der Schrift, sonst läge die Nummer auf dem Namen
   function renderPlaces() {
     placesEl.innerHTML = ''; if (!map) return;
     for (const p of shownPlaces()) {
-      const pt = map.project([p.lon, p.lat]); const el = document.createElement('div'); el.className = 'place ' + p.kind + (selPlace === p.key ? ' sel' : ''); el.dataset.key = p.key;
-      el.textContent = p.text || (p.kind === 'night' ? 'Übernachtung' : p.kind === 'start' ? 'Start' : 'Ziel'); el.style.left = pt.x + p.dx + 'px'; el.style.top = pt.y + p.dy + 'px'; if (!p.text) el.style.opacity = .5;
+      const pt = map.project([p.lon, p.lat]), x = pt.x + p.dx * ortF(), dy = p.dy * ortF(); const el = document.createElement('div'); el.className = 'place ' + p.kind + (selPlace === p.key ? ' sel' : ''); el.dataset.key = p.key;
+      el.textContent = p.text || (p.kind === 'night' ? 'Übernachtung' : p.kind === 'start' ? 'Start' : 'Ziel'); el.style.left = x + 'px'; el.style.top = pt.y + dy + 'px'; if (!p.text) el.style.opacity = .5;
       // eingestellte Breite: der Name bricht dann um, statt in einer langen Zeile zu stehen
       if (p.w) { el.style.width = p.w + 'px'; el.style.whiteSpace = 'normal'; }
       placesEl.appendChild(el);
+      // Ragt der Name über den Blattrand (große Schrift der Bildschirmformate) oder in die Quellenangabe rechts, rückt er herein. Stünde er dann auf seinem Punkt, kommt er auf die andere Seite
+      const w = el.offsetWidth, h = el.offsetHeight, y = pt.y + dy, cr = $('#credit'), re = cr.offsetWidth && y + h / 2 > cr.offsetTop && y - h / 2 < cr.offsetTop + cr.offsetHeight ? cr.offsetLeft : CW;
+      if (pt.x > 0 && pt.x < CW && (x < 0 || x + w > re)) { let l = x < 0 ? 8 : re - 8 - w; if (Math.abs(dy) < h / 2 && l < pt.x && l + w > pt.x) l = x < 0 ? pt.x + 12 : pt.x - 12 - w; el.style.left = l + 'px'; }
       if (selPlace === p.key) { const g = document.createElement('div'); g.className = 'placegrip'; g.title = 'Breite ziehen – der Name bricht dann um (Doppelklick = eine Zeile)';
         const place = el;
         g.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); g.setPointerCapture(ev.pointerId);
@@ -2080,9 +2108,9 @@ main { position:relative; overflow:hidden; background:#08111a; }
     selPlace = p.key; selected = new Set(); render();
     if (lastPlace.key === p.key && performance.now() - lastPlace.t < 350) { lastPlace = { key: null, t: 0 }; e.preventDefault(); setTimeout(() => editPlace(p), 0); return; }
     lastPlace = { key: p.key, t: performance.now() };
-    const el2 = placesEl.querySelector(`[data-key="${p.key}"]`); placeDrag = { p, sx: e.clientX, sy: e.clientY, dx: p.dx, dy: p.dy, s: +stage.dataset.scale, el: el2, pt: map.project([p.lon, p.lat]) }; el2.setPointerCapture(e.pointerId);
+    const el2 = placesEl.querySelector(`[data-key="${p.key}"]`), pt = map.project([p.lon, p.lat]); placeDrag = { p, sx: e.clientX, sy: e.clientY, dx: parseFloat(el2.style.left) - pt.x, dy: parseFloat(el2.style.top) - pt.y, s: +stage.dataset.scale, el: el2, pt }; el2.setPointerCapture(e.pointerId);
   });
-  placesEl.addEventListener('pointermove', e => { if (!placeDrag) return; const d = placeDrag; d.p.dx = Math.round(d.dx + (e.clientX - d.sx) / d.s); d.p.dy = Math.round(d.dy + (e.clientY - d.sy) / d.s); d.el.style.left = d.pt.x + d.p.dx + 'px'; d.el.style.top = d.pt.y + d.p.dy + 'px'; });
+  placesEl.addEventListener('pointermove', e => { if (!placeDrag) return; const d = placeDrag, x = d.dx + (e.clientX - d.sx) / d.s, y = d.dy + (e.clientY - d.sy) / d.s; d.p.dx = Math.round(x / ortF()); d.p.dy = Math.round(y / ortF()); d.el.style.left = d.pt.x + x + 'px'; d.el.style.top = d.pt.y + y + 'px'; });
   placesEl.addEventListener('pointerup', () => { if (placeDrag) autosave(); placeDrag = null; });
   function editPlace(p) {
     const el = placesEl.querySelector(`[data-key="${p.key}"]`); if (!el) return; el.contentEditable = 'true'; el.style.opacity = 1; el.focus(); document.getSelection().selectAllChildren(el);
@@ -2312,7 +2340,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     const { x0, x1, yt, yb, ymax, total, H, eleAt } = profGeom;
     el.setAttribute('viewBox', `0 0 ${CW} ${H}`);
     const pk = snapPeak(d); const dd = pk ? pk.dist : Math.max(0, Math.min(total, d));
-    const x = x0 + dd / total * (x1 - x0), ele = pk ? pk.ele : eleAt(dd), y = yb - Math.min(ele, ymax) / ymax * (yb - yt);
+    const x = x0 + dd / total * (x1 - x0), ele = pk ? pk.ele : eleAt(dd), y = yb - Math.max(0, Math.min(ele, ymax)) / ymax * (yb - yt);
     const label = pk ? `${pk.name} · ${nf(pk.ele)} m` : `km ${(dd / 1000).toFixed(1)} · ${nf(ele)} m`;
     const ts = TS(), fs = (9 * ts).toFixed(1), tw = label.length * fs * .55;
     const tx = Math.max(x0, Math.min(x1 - tw, x - tw / 2));
@@ -2926,8 +2954,8 @@ main { position:relative; overflow:hidden; background:#08111a; }
     // Rasterlinien: wenige runde Höhen (höchstens 6), beschriftet auf der Linie – so beginnt das Profil bündig mit dem Titel
     const nLines = Math.max(2, Math.min(6, Math.floor((yb - yt) / 24)));
     // Höchster Punkt aus den Messwerten, nicht aus der geglätteten Kurve – die liegt an jedem Gipfel zu tief
-    const maxE = Math.max(...ys, ...state.stages.map(s => s.maxEle ?? s.points.reduce((m, p) => Math.max(m, p[2] ?? 0), 0))); const ymax = maxE * 1.15 || 50, stepG = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000].find(st => ymax / st <= nLines) || 2000;
-    const X = v => x0 + v / total * (x1 - x0), Y = v => yb - v / ymax * (yb - yt);
+    const maxE = Math.max(...ys, ...state.stages.map(s => s.maxEle ?? s.points.reduce((m, p) => Math.max(m, p[2] ?? 0), 0))); const ymax = Math.max(10, maxE * 1.15 || 50), stepG = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000].find(st => ymax / st <= nLines) || 2000;
+    const X = v => x0 + v / total * (x1 - x0), Y = v => yb - Math.max(0, v) / ymax * (yb - yt);   // unter dem Meeresspiegel: auf der Grundlinie
     let g = '', gl = '';
     for (let h = 0; h <= ymax; h += stepG) { g += `<line x1="${x0}" y1="${Y(h)}" x2="${x1}" y2="${Y(h)}" stroke="${T.grid}" stroke-width=".7"/>`; }
     const pts = xs.map((x, i) => `${X(x).toFixed(1)},${Y(ys[i]).toFixed(1)}`).join(' ');
@@ -2987,7 +3015,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     const hatch = T.ink ? `<defs><pattern id="inkhatch" patternUnits="userSpaceOnUse" width="${fz(5)}" height="${fz(5)}" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="${fz(5)}" stroke="${T.accent}" stroke-width="${fz(.7)}" opacity=".55"/></pattern></defs>` : '';
     const fade = T.ink ? '' : `<defs><linearGradient id="pfill" gradientUnits="userSpaceOnUse" x1="0" y1="${yt}" x2="0" y2="${yb}"><stop offset="0" stop-color="${T.accent}" stop-opacity=".6"/><stop offset="1" stop-color="${T.accent}" stop-opacity=".12"/></linearGradient></defs>`;
     // Trägt der höchste Punkt der Route einen Gipfelnamen, dann steht dessen Höhe auch oben rechts – sonst widersprechen sich zwei Zahlen
-    const topPk = state.showPeaks !== false && (state.peaks || []).find(q => Math.abs(q.routeEle - maxE) < 15);
+    const topPk = state.showPeaks !== false && (state.peaks || []).find(q => Math.abs(q.routeEle - maxE) < 15 && Math.abs(q.ele - maxE) < 30);   // nicht den Gipfel nebenan, auf dem die Route nie war
     svg.innerHTML = hatch + fade + g + `<polygon points="${X(0)},${yb} ${pts} ${X(total)},${yb}" fill="url(#${T.ink ? 'inkhatch' : 'pfill'})"/>` + gl + `<polyline points="${pts}" fill="none" stroke="${T.accent}" stroke-width="${T.ink ? 1.3 : 2}" stroke-linejoin="round"/>` + b + pk + fo +
       `<text x="${x0}" y="20" fill="${T.muted}" font-size="${fz(11)}" font-weight="700" letter-spacing="2.4" font-family="${fontSvg()}">HÖHENPROFIL</text><text x="${x1}" y="20" fill="${T.muted}" font-size="${fz(11)}" text-anchor="end" font-family="${fontSvg()}">Höchster Punkt${topPk ? ': ' + esc(topPk.name) + ', ' + nf(topPk.ele) : ' ' + nf(maxE)} m</text>` +
       `<text x="${x0}" y="${yb + 14}" fill="${T.axis}" font-size="${fz(11)}" font-family="${fontSvg()}"${ital()}>${esc(startN)}</text>` + (endN ? `<text x="${x1}" y="${yb + 14}" fill="${T.axis}" font-size="${fz(11)}" text-anchor="end" font-family="${fontSvg()}"${ital()}>${esc(endN)}</text>` : '');
@@ -3210,7 +3238,10 @@ main { position:relative; overflow:hidden; background:#08111a; }
       const n = state.photos.length;
       const build = () => {                                           // belegte Flächen + Route in Poster-Koordinaten (nach evtl. Zoomänderung neu)
         const rects = []; const add = el => { if (el && el.offsetWidth) rects.push([el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]); };
-        add($('#title')); add($('#stats')); placesEl.querySelectorAll('.place').forEach(el => rects.push(placeBox(el)));
+        { const t = $('#title'), r = document.createRange(); let b = 0;   // vom Titelkasten nur so breit, wie der Text reicht: rechts daneben ist Platz für Fotos
+          for (const q of ['.date', '.h', '.sub']) { r.selectNodeContents($('#title ' + q)); b = Math.max(b, r.getBoundingClientRect().right - t.getBoundingClientRect().left); }
+          rects.push([t.offsetLeft, t.offsetTop, b / (+stage.dataset.scale || 1) + 16, t.offsetHeight]); }
+        add($('#stats')); placesEl.querySelectorAll('.place').forEach(el => rects.push(placeBox(el)));
         for (const p of state.photos) if (!movable.includes(p)) rects.push([p.x, p.y, p.w, p.h]);
         rects.push([0, CH - BH() - 8, CW, BH() + 8]);
         const rp = []; for (const st of state.stages) for (const q of st.points) { const pt = map.project([q[1], q[0]]); rp.push([pt.x, pt.y]); }
@@ -3319,19 +3350,20 @@ main { position:relative; overflow:hidden; background:#08111a; }
     grip.addEventListener('dblclick', () => { state.bandH = null; clampPhotos(); render(); scheduleAuto('band'); }); }
   // Textbreite von Titel und Untertitel ziehen
   const TITLEW = 560;
-  const titleW = () => state.titleW || TITLEW;
+  const titF = () => isPx(state.paper) ? TT() : 1;   // Bildschirmformate: Die Breite wächst mit der Schrift, sonst bricht der Titel mitten im Wort um
+  const titleW = () => Math.min((state.titleW || TITLEW) * titF(), CW - 112);   // nie über den rechten Rand hinaus
   { const grip = $('#titlegrip'); let gd = null;
     grip.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); gd = { x: e.clientX, w: titleW(), s: +stage.dataset.scale || 1 }; grip.classList.add('on'); grip.setPointerCapture(e.pointerId); });
     grip.addEventListener('pointermove', e => { if (!gd) return;
-      state.titleW = Math.round(Math.max(220, Math.min(CW - 112, gd.w + (e.clientX - gd.x) / gd.s)));
-      stage.style.setProperty('--titleW', state.titleW + 'px'); render(); });
+      state.titleW = Math.round(Math.max(220, Math.min(CW - 112, gd.w + (e.clientX - gd.x) / gd.s)) / titF());
+      stage.style.setProperty('--titleW', titleW() + 'px'); render(); });
     const end = () => { if (!gd) return; gd = null; grip.classList.remove('on'); render(); scheduleAuto('title'); autosave(); };
     grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
-    grip.addEventListener('dblclick', e => { e.stopPropagation(); state.titleW = null; stage.style.setProperty('--titleW', TITLEW + 'px'); render(); scheduleAuto('title'); autosave(); }); }
+    grip.addEventListener('dblclick', e => { e.stopPropagation(); state.titleW = null; stage.style.setProperty('--titleW', titleW() + 'px'); render(); scheduleAuto('title'); autosave(); }); }
   stage.addEventListener('pointerdown', e => { if (e.target.id === 'overlay' || e.target.id === 'vig' || e.target.closest('#map')) { selected = new Set(); selPlace = null; cropMode = null; render(); } });
   $('#reset').addEventListener('click', async () => { if (!confirm('Alles zurücksetzen? Tour, Fotos und Texte werden aus dieser Seite und dem Browser-Speicher entfernt.')) return;
-    try { localStorage.removeItem(KEY); } catch (e) {}
     try { await idb.keep([]); } catch (e) {}   // auch die Fotos in Originalgröße löschen – sonst bleiben sie im Browser liegen
+    clearTimeout(autosaveT); try { localStorage.removeItem(KEY); } catch (e) {}   // erst jetzt: während die Datenbank arbeitet, schriebe das verzögerte Sichern die Tour zurück
     location.reload(); });
   function wireDrop(el, fn) {
     const input = el.querySelector('input');
@@ -3371,7 +3403,10 @@ main { position:relative; overflow:hidden; background:#08111a; }
       // Verliert die Grafikkarte bei sehr großen Postern den Speicher, wäre die Karte leer: dann mit halber Auflösung noch einmal
       let lost = false; const onLost = () => { lost = true; }; map.on('webglcontextlost', onLost);
       try { for (let ratio = S; ; ratio /= 2) { lost = false; map.setPixelRatio(ratio);
-          const done = await new Promise(r => { map.once('idle', () => r(true)); map.triggerRepaint(); setTimeout(() => r(false), 20000); });
+          // Auf „idle“ hin färbt die App die Karte um und ergänzt Ebenen (nach einem Stilwechsel): dann auf das nächste „idle“ warten
+          const ende = Date.now() + 20000; let done;
+          do done = await new Promise(r => { map.once('idle', () => r(true)); map.triggerRepaint(); setTimeout(() => r(false), ende - Date.now()); });
+          while (done && (neuerStil || !map.loaded()) && Date.now() < ende);
           if (lost && ratio > 1) { await new Promise(r => { map.once('webglcontextrestored', r); setTimeout(r, 5000); }); continue; }
           if (!done) console.warn('Karte war nach 20 s noch nicht vollständig geladen'); break; }
         g.drawImage(map.getCanvas(), 0, 0, W, H); }
@@ -3408,7 +3443,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     // Titelblock
     // Höhen kommen aus dem Bildschirm-Layout, die Grundlinie aus der Schrift selbst – so sitzt der Text in jeder Schrift und Größe wie am Bildschirm
     const x0 = P(56), ink = !!T.ink;   // Stil "Tusche": gesperrte Kapitalen, Kursive – Maße wie im Bildschirm-CSS (#stage.ink)
-    const base = lh => { const m = g.measureText('x'); return (lh + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2; };   // Grundlinie in einer CSS-Zeile der Höhe lh
+    const base = lh => { const m = g.measureText('x'), a = m.fontBoundingBoxAscent; return (lh + (a == null ? .72 * /([\d.]+)px/.exec(g.font)[1] : a - m.fontBoundingBoxDescent)) / 2; };   // Grundlinie in einer CSS-Zeile der Höhe lh; Firefox kennt die Maße erst seit 116
     const tTop = $('#title').offsetTop, dateH = P($('#title .date').offsetHeight); g.textBaseline = 'alphabetic';
     g.fillStyle = T.accent; g.fillRect(x0, P(tTop) + dateH / 2 - P(ink ? .5 : 1), P(28), P(ink ? 1 : 2));
     g.font = ink ? `italic 500 ${Math.round(14 * S * TS())}px ${fontStack()}` : F(700, 12); spaced(g, state.date || '', x0 + P(40), P(tTop) + base(dateH), P((ink ? .12 * 14 : .32 * 12) * TS()));
@@ -3461,7 +3496,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
       for (const d of pinsEl.children) { const px = P(parseFloat(d.style.left)), py = P(parseFloat(d.style.top));
         g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = P(8); g.shadowOffsetY = P(4); pill(g, px, py, d.textContent, T.pinBg, T.pinFg); g.restore(); } }
     // Ortsnamen
-    if (map) for (const p of shownPlaces()) { if (!p.text) continue; const pt = map.project([p.lon, p.lat]); const x = P(pt.x + p.dx), y = P(pt.y + p.dy);
+    if (map) for (const p of shownPlaces()) { const el = placesEl.querySelector(`[data-key="${p.key}"]`); if (!p.text || !el) continue; const x = P(parseFloat(el.style.left)), y = P(parseFloat(el.style.top));
       g.font = (T.ink ? 'italic ' : '') + F(p.kind === 'night' ? (T.ink ? 600 : 700) : (T.ink ? 500 : 600), 17); g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = P(3); g.strokeStyle = T.halo;
       // eingestellte Breite: Zeilen wie am Bildschirm umbrechen, Zeilenabstand wie im CSS (1.25)
       let lines = [p.text];
@@ -3497,7 +3532,8 @@ main { position:relative; overflow:hidden; background:#08111a; }
       if (cap) { const cg = o.createLinearGradient(0, bh - P(gh), 0, bh); cg.addColorStop(0, 'rgba(6,12,18,0)'); cg.addColorStop(1, 'rgba(6,12,18,.6)'); o.fillStyle = cg; o.fillRect(0, bh - P(gh), bw, P(gh)); }
       const Fc = px => (T.ink ? 'italic ' : '') + F(500, px);
       o.fillStyle = '#fff'; let fs = 12; o.font = Fc(fs); while (fs > 8.5 && o.measureText(cap).width > bw - P(28)) { fs -= .5; o.font = Fc(fs); }
-      o.save(); o.shadowColor = 'rgba(6,12,18,.6)'; o.shadowBlur = P(3); o.shadowOffsetY = P(1); o.fillText(cap, P(14), bh - P(12 + 3 * TS())); o.restore();
+      let ct = cap; if (o.measureText(cap).width > bw - P(28)) { const z = [...cap]; do ct = z.join('') + '…'; while (o.measureText(ct).width > bw - P(28) && z.pop()); }   // zu lang: endet wie am Bildschirm mit „…“
+      o.save(); o.shadowColor = 'rgba(6,12,18,.6)'; o.shadowBlur = P(3); o.shadowOffsetY = P(1); o.fillText(ct, P(14), bh - P(12 + 3 * TS())); o.restore();
       const nt = p.star ? p.num + ' ★' : String(p.num); o.font = F(700, 13); const nw = Math.max(P(26 * TS()), o.measureText(nt).width + P(16 * TS()));
       pill(o, P(12) + nw / 2, P(12 + 13 * TS()), nt, p.star ? T.accent : T.pill, p.star ? starFg() : '#fff');   // Highlight wie am Bildschirm
       if (fray > 0) { try { const mk = await loadImg('data:image/svg+xml;base64,' + btoa(frayMask(Math.round(bw), Math.round(bh), Math.round(fray), R, seedOf(p.id)))); o.globalCompositeOperation = 'destination-in'; o.drawImage(mk, 0, 0, bw, bh); o.globalCompositeOperation = 'source-over'; } catch (e) { console.warn('Maske', e); } }
@@ -3627,11 +3663,13 @@ main { position:relative; overflow:hidden; background:#08111a; }
       render(); say(`Projekt „${f.name}“ geladen – ${n} Foto(s) in Originalgröße.`, 'ok'); } catch (e) { say('Projekt nicht lesbar: ' + e.message, 'err'); } }
   $('#ldzip input').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadZipFile(f); });
   function restore(obj) {
-    if (Array.isArray(obj.stages)) obj.stages = obj.stages.filter(s => s && Array.isArray(s.points) && s.points.length > 1);   // beschädigte Projektdatei nicht ungeprüft übernehmen
+    if (!Array.isArray(obj?.stages)) throw new Error('keine Sicherung von Tourposter');   // sonst löscht jede fremde JSON-Datei die offene Tour
+    obj.stages = obj.stages.filter(s => s && Array.isArray(s.points) && s.points.length > 1);   // beschädigte Projektdatei nicht ungeprüft übernehmen
     if (!Array.isArray(obj.photos)) obj.photos = [];
     if (!Array.isArray(obj.places)) obj.places = [];
+    if (!obj.lagen || typeof obj.lagen !== 'object') obj.lagen = {};
     // Was die Datei nicht nennt, geht auf den Ausgangswert zurück – sonst bliebe es aus der vorigen Sitzung stehen
-    for (const k of Object.keys(state)) if (!(k in obj)) { if (k in LEER) state[k] = structuredClone(LEER[k]); else delete state[k]; }
+    for (const k of Object.keys(state)) if (!(k in obj)) { if (k in LEER) state[k] = kopie(LEER[k]); else delete state[k]; }
     Object.assign(state, obj); state.bandH = obj.bandH || null; state.showBand = obj.showBand !== false; $('#showband').checked = state.showBand; state.showPeaks = obj.showPeaks !== false; $('#showpeaks').checked = state.showPeaks; state.sport = obj.sport || null; $('#sport').value = state.sport || ''; state.showPeakMap = !!obj.showPeakMap; $('#peakmap').checked = state.showPeakMap; state.showPhotoDots = obj.showPhotoDots !== false; $('#photodots').checked = state.showPhotoDots; state.peakThr = obj.peakThr ?? null; if ($('#peakthr') && state.peakThr != null) $('#peakthr').value = state.peakThr;
     if (obj.autoAdd !== undefined) { $('#autoadd').checked = !!obj.autoAdd; syncAuto(); } state.relief = obj.relief ?? .6; state.terrain = obj.terrain !== false && state.relief > 0; $('#relief').value = Math.round(state.relief * 100); $('#reliefval').textContent = state.relief > 0 ? Math.round(state.relief * 100) + ' %' : 'aus'; state.vigA = obj.vigA ?? null; state.photoScale = obj.photoScale || 1; lastScale = state.photoScale; $('#pscale').value = Math.round(state.photoScale * 100); $('#pscaleval').textContent = Math.round(state.photoScale * 100) + ' %'; state.grade = obj.grade ?? 0; $('#grade').value = state.grade; state.transfers = Array.isArray(obj.transfers) ? obj.transfers : []; state.gap = obj.gap ?? 20; $('#gapsl').value = state.gap; $('#gapval').textContent = state.gap; state.tfSeen = Array.isArray(obj.tfSeen) ? obj.tfSeen : []; applyFont(obj.font || 'montserrat'); state.frame = Object.assign({ corners: 'sharp', mat: 8, marks: false, fray: 0, radius: 0 }, obj.frame || {}); applyTheme(state.theme || 'retro'); $('#format').value = state.format || 'portrait'; if (!PAPER[state.paper]) state.paper = 'A3'; $('#paper').value = state.paper; setFormat(state.format || 'portrait');
     if (obj.map && map) { keepView = true;   // gespeicherte Ansicht gehört zum gespeicherten Layout – nicht neu einpassen
