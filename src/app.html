@@ -755,7 +755,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     fjord: { map: 'https://tiles.openfreemap.org/styles/fiord', land: '#2d4259', water: '#1c2a3a', accent: '#ffb347', bg: '#1c2a3a', vig: '28,42,58', text: '#ffffff', cap: '#eef3f8', sub: '#c3cfdb', muted: '#8ea0b4', band: 'rgba(12,22,34,.88)', line: '#33475c', halo: '#1c2a3a', pill: 'rgba(28,42,58,.85)', grid: '#33475c', axis: '#8ea0b4', pinBg: '#ffffff', pinFg: '#1c2a3a', vigA: .92, tint: '#274b6e', tintA: .38, sat: .75 },
     hell:  { map: 'https://tiles.openfreemap.org/styles/positron', accent: '#d9452f', bg: '#f4f3ef', vig: '244,243,239', text: '#1c2430', cap: '#1c2430', sub: '#4a5563', muted: '#6b7785', band: 'rgba(255,255,255,.94)', line: '#d5d9de', halo: '#f4f3ef', pill: 'rgba(28,36,48,.85)', grid: '#d5d9de', axis: '#6b7785', pinBg: '#1c2430', pinFg: '#ffffff', vigA: .95, tint: '#e9dfd0', tintA: .3, sat: .8 },
     retro: { map: 'https://tiles.openfreemap.org/styles/bright', accent: '#b8402c', bg: '#f6efe3', vig: '246,239,227', text: '#2b2118', cap: '#2b2118', sub: '#5a4a3a', muted: '#7d6c5c', band: 'rgba(246,239,227,.95)', line: '#d8ccb8', halo: '#f6efe3', pill: 'rgba(43,33,24,.85)', grid: '#d8ccb8', axis: '#7d6c5c', pinBg: '#2b2118', pinFg: '#ffffff', vigA: .95, tint: '#c9924e', tintA: .4, sat: .7 },
-    wald:  { map: 'https://tiles.openfreemap.org/styles/liberty', accent: '#2f6b46', bg: '#eef1e9', vig: '238,241,233', text: '#1b2a1f', cap: '#1b2a1f', sub: '#42553f', muted: '#6c7d66', band: 'rgba(238,241,233,.95)', line: '#ccd6c2', halo: '#eef1e9', pill: 'rgba(27,42,31,.85)', grid: '#ccd6c2', axis: '#6c7d66', pinBg: '#1b2a1f', pinFg: '#ffffff', vigA: .95, tint: '#7d9a5e', tintA: .35, sat: .72 },
+    wald:  { map: 'https://tiles.openfreemap.org/styles/liberty', water: '#a3c4c9', accent: '#2f6b46', bg: '#eef1e9', vig: '238,241,233', text: '#1b2a1f', cap: '#1b2a1f', sub: '#42553f', muted: '#6c7d66', band: 'rgba(238,241,233,.95)', line: '#ccd6c2', halo: '#eef1e9', pill: 'rgba(27,42,31,.85)', grid: '#ccd6c2', axis: '#6c7d66', pinBg: '#1b2a1f', pinFg: '#ffffff', vigA: .95, tint: '#7d9a5e', tintA: .35, sat: .72 },
     kohle: { map: 'https://tiles.openfreemap.org/styles/dark', land: '#2a2018', water: '#14100d', accent: '#f0a830', bg: '#14100d', vig: '20,16,13', text: '#f7f2ea', cap: '#efe7db', sub: '#c3b6a4', muted: '#948674', band: 'rgba(10,8,6,.88)', line: '#3a3128', halo: '#14100d', pill: 'rgba(20,16,13,.85)', grid: '#3a3128', axis: '#948674', pinBg: '#f7f2ea', pinFg: '#14100d', vigA: .92, tint: '#7a5a2e', tintA: .35, sat: .72 },
     blaupause: { map: 'https://tiles.openfreemap.org/styles/dark', land: '#12304a', water: '#0b1b2b', accent: '#4fc3f7', bg: '#0b1b2b', vig: '11,27,43', text: '#eaf6ff', cap: '#dbecf8', sub: '#a8c4d8', muted: '#7e9bb2', band: 'rgba(5,15,25,.88)', line: '#1f3a52', halo: '#0b1b2b', pill: 'rgba(11,27,43,.85)', grid: '#1f3a52', axis: '#7e9bb2', pinBg: '#eaf6ff', pinFg: '#0b1b2b', vigA: .9, tint: '#1b4a6e', tintA: .4, sat: .68 },
     mono:  { map: 'https://tiles.openfreemap.org/styles/positron', accent: '#141414', bg: '#ffffff', vig: '255,255,255', text: '#141414', cap: '#141414', sub: '#3d3d3d', muted: '#6f6f6f', band: 'rgba(255,255,255,.96)', line: '#dcdcdc', halo: '#ffffff', pill: 'rgba(20,20,20,.85)', grid: '#e4e4e4', axis: '#6f6f6f', pinBg: '#141414', pinFg: '#ffffff', vigA: .96, tint: '#000000', tintA: .06, sat: .08 },
@@ -1039,20 +1039,25 @@ main { position:relative; overflow:hidden; background:#08111a; }
     for (const { id, type, filter } of map.getStyle().layers) {
       if (/^(veil|hillshade|title-block|peaks|route|transfer|pts)/.test(id)) continue;
       if (type === 'symbol') {
-        // Die Kartenstile schreiben englische Namen (Copenhagen, Munich). Hier: Großstädte, Länder und Gewässer deutsch, kleinere Orte wie auf dem Ortsschild
-        if (/^(water|label|place)/.test(id)) map.setLayoutProperty(id, 'text-field', ['coalesce', ...(/^water|city|state|country|continent/.test(id) ? [['get', 'name:de']] : []), ['get', 'name:latin'], ['get', 'name']]);
+        // Die Kartenstile schreiben englische Namen (Copenhagen, Munich). Hier: Länder, Gewässer und weithin bekannte Städte (Rang bis 6: Kopenhagen, Prag)
+        // deutsch, alle anderen Orte wie auf dem Ortsschild
+        if (/^(water|label|place)/.test(id)) { const ort = ['coalesce', ['get', 'name:latin'], ['get', 'name']], de = ['coalesce', ['get', 'name:de'], ort];
+          map.setLayoutProperty(id, 'text-field', /^water|state|country|continent/.test(id) ? de : ['case', ['<=', ['coalesce', ['get', 'rank'], 99], 6], de, ort]); }
         if (/^water/.test(id)) { if (dark) paint(id, { 'text-color': T.muted, 'text-halo-color': T.water }); continue; }
         if (!/^(label|place)_/.test(id)) { map.setLayoutProperty(id, 'visibility', 'none'); continue; }
         paint(id, { 'text-color': dark ? T.muted : T.sub, 'text-halo-color': T.halo, 'text-halo-width': 1.3 });
         if (/country|state|continent/.test(id)) continue;
-        for (const [k, v] of [['text-variable-anchor', ['bottom', 'left', 'right', 'top', 'bottom-left', 'bottom-right', 'top-left', 'top-right']], ['text-radial-offset', .45], ['text-justify', 'auto']]) map.setLayoutProperty(id, k, v);
+        // Acht Plätze dicht am Ortspunkt, dann acht weiter weg: so behalten auch Städte direkt an der Route ihren Namen, der Punkt darf dabei unter der Linie liegen
+        const ring = [.45, 1.15].flatMap(r => { const s = r * .7; return ['bottom', [0, -r], 'left', [r, 0], 'right', [-r, 0], 'top', [0, r], 'bottom-left', [s, -s], 'bottom-right', [-s, -s], 'top-left', [s, s], 'top-right', [-s, s]]; });
+        for (const [k, v] of [['text-variable-anchor-offset', ring], ['text-justify', 'auto'], ['icon-allow-overlap', true]]) map.setLayoutProperty(id, k, v);
         const own = ['any', ...['name', 'name:de', 'name:latin', 'name_en'].map(k => ['in', ['coalesce', ['get', k], ''], ['literal', names]])], base = filter?.[1]?.[1]?.[0] === 'any' ? filter[2] : filter;
         map.setFilter(id, ['all', ['!', own], ...(base ? [base] : [])]); continue; }
       if (/boundary/.test(id) && !JSON.stringify(filter || '').includes('maritime')) map.setFilter(id, ['all', ['!=', ['get', 'maritime'], 1], ...(filter ? [filter] : [])]);   // Seegrenzen sähen im Wasser wie Straßen aus
       if (dark) {
         const c = /water/.test(id) ? T.water : /casing/.test(id) ? T.land : /boundary/.test(id) ? hell(.22) : /motorway/.test(id) ? hell(.2) : /major/.test(id) ? hell(.13) : /highway|road|rail|aeroway/.test(id) ? hell(.08) : /residential|building/.test(id) ? hell(.05) : /wood|park|cover/.test(id) ? mix(T.land, T.water, .3) : T.land;
         if (type === 'fill') paint(id, { 'fill-pattern': undefined, 'fill-color': c }); else paint(id, { [type + '-color']: c });
-      } else if (type === 'line' && /^(highway|bridge|tunnel|road)/.test(id))
+      } else if (T.water && /^water/.test(id)) paint(id, { [type + '-color']: T.water });   // das Wasser dieser Karte ist lila
+      else if (type === 'line' && /^(highway|bridge|tunnel|road)/.test(id))
         paint(id, { 'line-color': ton(/casing/.test(id) ? .05 : /motorway|trunk/.test(id) ? .34 : /primary|major/.test(id) ? .24 : /secondary|tertiary/.test(id) ? .16 : .1) }); }
     paint('veil', { 'background-color': T.bg, 'background-opacity': dark ? 0 : .3 });
   }
@@ -2395,7 +2400,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     const near = (x, y) => { let bd = Infinity; for (const [rx, ry] of rp) { const d = (rx - x) ** 2 + (ry - y) ** 2; if (d < bd) bd = d; } return Math.sqrt(bd); };
     const own = new Set(state.places.map(p => (p.text || '').trim().toLowerCase()).concat(state.photos.map(p => (p.place || '').trim().toLowerCase())));
     const pri = { city: 0, town: 1, village: 2 }; const seen = new Set(); const cand = [], regions = [];
-    for (const f of feats) { const pr = f.properties || {}; const name = (!/town|village/.test(pr.class) && pr['name:de']) || pr['name:latin'] || pr.name; const g = f.geometry; if (!name || !g || g.type !== 'Point') continue;
+    for (const f of feats) { const pr = f.properties || {}; const name = ((/country|state/.test(pr.class) || pr.rank <= 6) && pr['name:de']) || pr['name:latin'] || pr.name; const g = f.geometry; if (!name || !g || g.type !== 'Point') continue;
       const q = map.project(g.coordinates); const c = pr.class; const key = c + '|' + name.toLowerCase(); if (seen.has(key)) continue; seen.add(key);
       if (c === 'country' || c === 'state') { if (q.x > 40 && q.y > 40 && q.x < CW - 40 && q.y < yMax) regions.push({ name, kind: c, x: q.x, y: q.y }); continue; }
       if (!(c in pri) || own.has(name.toLowerCase())) continue;
