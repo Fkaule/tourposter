@@ -1226,12 +1226,13 @@ main { position:relative; overflow:hidden; background:#08111a; }
     state.lagen[alt] = { tour, karte: [c.lng, c.lat, map.getZoom(), state.fitZoom], fotos: state.photos.map(p => [p.id, p.x, p.y, p.w, p.h]) };
     state.paper = papier; setFormat(f); if (formatArt() === alt) return;
     const da = state.lagen[formatArt()]; if (da?.tour !== tour && formatGruppe() === gruppe) return;
-    clearTimeout(autoTimer);
+    if (da?.tour !== tour) { keepView = false; fitRoute(); }
+    clearTimeout(autoTimer);   // erst nach dem Einpassen, sonst ordnete die Automatik die losen Fotos gleich noch einmal an
     if (da?.tour === tour) { const l = new Map(da.fotos.map(([id, ...r]) => [id, r.map(Number)])), [lng, lat, zoom, fz] = da.karte;
       keepView = true; layouting = true; map.jumpTo({ center: [lng, lat], zoom }); layouting = false; state.fitZoom = fz;
       for (const p of state.photos) if (l.has(p.id)) [p.x, p.y, p.w, p.h] = l.get(p.id);
       clampPhotos(); render(); say('Anordnung für dieses Format wiederhergestellt.', 'ok'); if (state.photos.some(p => !l.has(p.id))) scheduleAuto('format'); }
-    else { keepView = false; fitRoute(); if (state.photos.length) { say('Fotos für dieses Format neu angeordnet. Im vorigen Format bleibt alles, wie es war.', 'ok'); autoLayout(new Set(state.photos.map(p => p.id)), { quiet: true }); } }
+    else if (state.photos.length) { say('Fotos für dieses Format neu angeordnet. Im vorigen Format bleibt alles, wie es war.', 'ok'); autoLayout(new Set(state.photos.map(p => p.id)), { quiet: true }); }
   }
   window.addEventListener('resize', fit);
   $('#zoomin').addEventListener('click', () => setZoom(viewZoom * 1.25));
