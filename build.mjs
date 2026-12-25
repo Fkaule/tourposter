@@ -19,7 +19,8 @@ const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U
 const LATIN_EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
 // [Datei, Familie, Gewichtsbereich, Stil, unicode-range]
 const FONTS = [['montserrat', 'Montserrat', '100 900'], ['inter', 'Inter', '100 900'], ['oswald', 'Oswald', '200 700'], ['space-grotesk', 'Space Grotesk', '300 700'], ['playfair-display', 'Playfair Display', '400 900'], ['lora', 'Lora', '400 700'],
-  ['eb-garamond', 'EB Garamond', '400 800', 'normal', LATIN], ['eb-garamond-italic', 'EB Garamond', '400 800', 'italic', LATIN], ['eb-garamond-ext', 'EB Garamond', '400 800', 'normal', LATIN_EXT], ['eb-garamond-ext-italic', 'EB Garamond', '400 800', 'italic', LATIN_EXT]];
+  ['eb-garamond', 'EB Garamond', '400 800', 'normal', LATIN], ['eb-garamond-italic', 'EB Garamond', '400 800', 'italic', LATIN], ['eb-garamond-ext', 'EB Garamond', '400 800', 'normal', LATIN_EXT], ['eb-garamond-ext-italic', 'EB Garamond', '400 800', 'italic', LATIN_EXT],
+  ['bagel-fat-one', 'Bagel Fat One', '100 900', 'normal', LATIN], ['bagel-fat-one-ext', 'Bagel Fat One', '100 900', 'normal', LATIN_EXT]];   // nur ein Schnitt; der volle Bereich verhindert, dass der Browser ihn künstlich fetter macht
 const faces = embed => FONTS.map(([key, fam, rng, sty = 'normal', ur]) => {
   const url = embed ? `data:font/woff2;base64,${fs.readFileSync(`fonts/${key}.woff2`).toString('base64')}` : `fonts/${key}.woff2`;
   return `@font-face{font-family:'${fam}';font-style:${sty};font-weight:${rng};font-display:swap;src:url(${url}) format('woff2')${ur ? ';unicode-range:' + ur : ''}}`;
