@@ -202,7 +202,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
 #titlegrip:hover::after, #titlegrip.on::after { opacity:.8; }
 #title .date { color:var(--pa); font-weight:700; font-size:calc(12px * var(--ts, 1)); letter-spacing:.32em; display:flex; align-items:center; gap:12px; }
 #title .date::before { content:""; width:28px; height:2px; background:var(--pa); display:inline-block; }
-#title .h { overflow-wrap:anywhere; font-weight:900; font-size:calc(80px * var(--tt, 1)); line-height:.92; letter-spacing:-.02em; color:var(--ptext); margin-top:26px; white-space:pre-line; }
+#title .h { overflow-wrap:anywhere; font-weight:900; font-size:calc(80px * var(--tt, 1)); line-height:.92; letter-spacing:-.02em; color:var(--ptext); margin-top:26px; white-space:pre-line; position:relative; }
 #title .sub { color:var(--psub); font-size:calc(16px * var(--ts, 1)); line-height:1.4; margin-top:14px; white-space:pre-line; }
 #stats { position:absolute; left:56px; top:var(--statsTop,322px); display:flex; gap:28px; }
 #stats div { display:flex; flex-direction:column; gap:4px; padding-right:28px; border-right:1px solid var(--pline); }
@@ -2044,7 +2044,9 @@ main { position:relative; overflow:hidden; background:#08111a; }
     if (gone.length) idb.keep(state.photos.map(p => p.id)).catch(() => {});
   }
   // Kennzahlen folgen dem Titelblock; die Vignette reicht immer bis unter die Kennzahlen (Titelblock bleibt auf jeder Karte lesbar)
-  function titleFlow() { const top = $('#title').offsetTop + $('#title').offsetHeight + 24;
+  // Weißraum links neben einem großen „H“ in Anteilen der Schriftgröße – um ihn rückt der Titel nach links, damit er bündig mit Datum und Kennzahlen steht
+  function titleBear() { const c = titleBear.c = titleBear.c || document.createElement('canvas').getContext('2d'); c.font = `${T.ink ? 500 : 900} 200px ${fontStack()}`; return Math.max(0, -c.measureText('H').actualBoundingBoxLeft / 200); }
+  function titleFlow() { $('#title .h').style.left = -titleBear() + 'em'; const top = $('#title').offsetTop + $('#title').offsetHeight + 24;
     stage.style.setProperty('--statsTop', top + 'px');
     stage.style.setProperty('--vigH', Math.max(480, top + ($('#stats').offsetHeight || 60) + 110) + 'px'); }
   function autosave() { clearTimeout(autosaveT); autosaveT = setTimeout(() => {
@@ -3326,16 +3328,16 @@ main { position:relative; overflow:hidden; background:#08111a; }
     if (T.ink && map) { const ov = new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CW} ${CH}" width="${W}" height="${H}"><style>${await svgFontCss()}</style>${inkOverlaySvg()}</svg>`], { type: 'image/svg+xml' });
       try { const oi = await loadImg(URL.createObjectURL(ov)); g.drawImage(oi, 0, 0, W, H); } catch (e) { console.warn('Tusche-Overlay', e); } }
     // Titelblock
-    const x0 = P(56); g.fillStyle = T.accent; g.fillRect(x0, P(53), P(28), P(2));
-    // Halo in Posterfarbe hinter allen Titeltexten (weicher Schatten + dünne Kontur) – lesbar auch über Kartenbeschriftung
-    const textH = (t, x, y) => g.fillText(t, x, y); const spacedH = (t, x, y, gap) => spaced(g, t, x, y, gap);
-    const ink = !!T.ink;   // Stil "Tusche": gesperrte Kapitalen, Kursive – Maße wie im Bildschirm-CSS (#stage.ink)
-    if (ink) { g.font = `italic 500 ${Math.round(14 * S * TS())}px ${fontStack()}`; g.textBaseline = 'top'; spacedH(state.date || '', x0 + P(40), P(47), P(.12 * 14 * TS())); }
-    else { g.font = F(700, 12); g.textBaseline = 'top'; spacedH(state.date || '', x0 + P(40), P(48), P(3.6 * TS())); }
-    const tPx = ink ? 56 : 80, tLh = ink ? 1.08 : .92, tGap = ink ? .16 * tPx * TT() : 0;
-    g.fillStyle = T.text; g.font = F(ink ? 500 : 900, tPx, false); g.textBaseline = 'alphabetic';
-    // Breite einer Zeile inkl. Sperrung (Tusche) – so brechen die Zeilen wie am Bildschirm
-    const mw = t => ink ? [...t.toUpperCase()].reduce((a, ch) => a + g.measureText(ch).width + P(tGap), 0) : g.measureText(t).width;
+    // Höhen kommen aus dem Bildschirm-Layout, die Grundlinie aus der Schrift selbst – so sitzt der Text in jeder Schrift und Größe wie am Bildschirm
+    const x0 = P(56), ink = !!T.ink;   // Stil "Tusche": gesperrte Kapitalen, Kursive – Maße wie im Bildschirm-CSS (#stage.ink)
+    const base = lh => { const m = g.measureText('x'); return (lh + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2; };   // Grundlinie in einer CSS-Zeile der Höhe lh
+    const tTop = $('#title').offsetTop, dateH = P($('#title .date').offsetHeight); g.textBaseline = 'alphabetic';
+    g.fillStyle = T.accent; g.fillRect(x0, P(tTop) + dateH / 2 - P(ink ? .5 : 1), P(28), P(ink ? 1 : 2));
+    g.font = ink ? `italic 500 ${Math.round(14 * S * TS())}px ${fontStack()}` : F(700, 12); spaced(g, state.date || '', x0 + P(40), P(tTop) + base(dateH), P((ink ? .12 * 14 : .32 * 12) * TS()));
+    const tPx = ink ? 56 : 80, tLh = ink ? 1.08 : .92, tGap = P((ink ? .16 : -.02) * tPx * TT()), up = t => ink ? t.toUpperCase() : t;
+    g.fillStyle = T.text; g.font = F(ink ? 500 : 900, tPx, false);
+    // Breite einer Zeile samt Sperrung – so brechen die Zeilen wie am Bildschirm
+    const mw = t => g.measureText(up(t)).width + [...up(t)].length * tGap;
     // Zeilen wie am Bildschirm umbrechen: an eigenen Umbrüchen und an der eingestellten Textbreite
     const wrapT = (txt, maxW) => { const out = [];
       const hard = w => { let cur = '';            // ein einzelnes Wort, das breiter ist als der Textkasten
@@ -3347,24 +3349,20 @@ main { position:relative; overflow:hidden; background:#08111a; }
           else line = mw(test) > maxW ? hard(test) : test; }
         out.push(line); }
       return out; };
-    const tsz = tPx * TT(), tl = wrapT(state.title, P(titleW()));
-    const hTop = 90 + (ink ? -4 : 0);   // Oberkante des Titelblocks wie am Bildschirm (margin-top 22 statt 26)
-    tl.forEach((l, i) => ink ? spacedH(l.toUpperCase(), x0, P(hTop + i * tsz * tLh + tsz * tLh * .5 + tsz * .33), P(tGap)) : textH(l, x0 - P(4), P(hTop + tsz * .92 * .78 + i * tsz * .925)));
-    const sPx = ink ? 18 : 16, sLh = ink ? 25 : 22, sOff = ink ? 19 : 17;
-    const subY = 93 + (ink ? -4 : 0) + tl.length * tsz * tLh + 14 + sOff * TS();   // wie im Bildschirm-Layout: Untertitel folgt dem Titel (Zeilenzahl, Größe)
+    const tsz = tPx * TT(), lhT = P(tsz * tLh);
+    wrapT(state.title, P(titleW()) + .5).forEach((l, i) => spacedKern(g, up(l), x0 - P(titleBear() * tsz), P(tTop + $('#title .h').offsetTop) + i * lhT + base(lhT), tGap));
+    const sPx = ink ? 18 : 16, lhS = P(sPx * 1.4 * TS());
     g.fillStyle = T.sub; g.font = ink ? `italic 400 ${Math.round(sPx * S * TS())}px ${fontStack()}` : F(400, sPx);
     const mwPlain = t => g.measureText(t).width;
-    const subLines = (() => { const out = []; for (const raw of String(state.subline || '').split('\n')) { let line = ''; for (const w of raw.split(' ')) { const test = line ? line + ' ' + w : w; if (line && mwPlain(test) > P(titleW())) { out.push(line); line = w; } else line = test; } out.push(line); } return out; })();
-    subLines.forEach((l, i) => textH(l, x0, P(subY + i * sLh * TS())));
-    let x = x0; const nSub = subLines.filter(Boolean).length;
-    const statsTop = subY - sOff * TS() + nSub * sLh * TS() + 24;   // wie am Bildschirm: 24 px unter dem Untertitel
-    const stats = state.stats || [];
+    const subLines = (() => { const out = []; for (const raw of String(state.subline || '').split('\n')) { let line = ''; for (const w of raw.split(' ')) { const test = line ? line + ' ' + w : w; if (line && mwPlain(test) > P(titleW()) + .5) { out.push(line); line = w; } else line = test; } out.push(line); } return out; })();
+    subLines.forEach((l, i) => g.fillText(l, x0, P(tTop + $('#title .sub').offsetTop) + i * lhS + base(lhS)));
+    let x = x0; const statsTop = $('#stats').offsetTop, stats = state.stats || [], sSp = $('#stats span');
     stats.forEach(([n, l], si) => {
-      g.fillStyle = T.text; g.font = F(ink ? 500 : 800, 38, false); textH(n, x, P(statsTop + 34 * TT())); const wn = g.measureText(n).width;
-      g.fillStyle = T.muted; g.font = F(500, ink ? 10.5 : 11); g.textBaseline = 'top'; const lx = spacedH(ink ? l.toUpperCase() : l, x, P(statsTop + 44 * TT()), P((ink ? 2.5 : 2.4) * TS())); g.textBaseline = 'alphabetic';
+      g.fillStyle = T.text; g.font = F(ink ? 500 : 800, 38, false); g.fillText(n, x, P(statsTop) + base(P(38 * TT()))); const wn = g.measureText(n).width;
+      g.fillStyle = T.muted; g.font = F(ink ? 500 : 400, ink ? 10.5 : 11); const lx = spaced(g, up(l), x, P(statsTop + sSp.offsetTop) + base(P(sSp.offsetHeight)), P((ink ? 2.5 : 2.4) * TS()));
       x += Math.max(wn, lx - x) + P(28);
-      if (si < stats.length - 1) { g.fillStyle = T.line; g.fillRect(x, P(statsTop + 4), P(1), P(44 * TT())); }   // am Bildschirm hat die letzte Kennzahl keinen Strich
-      x += P(28);
+      if (si < stats.length - 1) { g.fillStyle = ink ? T.muted : T.line; g.fillRect(x, P(statsTop), P(1), P(sSp.offsetTop + sSp.offsetHeight)); }   // am Bildschirm hat die letzte Kennzahl keinen Strich
+      x += P(29);
     });
     // Ortsnamen und Nummern-Pins: am Bildschirm liegen sie unter den Fotos – im Export war es umgekehrt
     // Pins
@@ -3420,8 +3418,9 @@ main { position:relative; overflow:hidden; background:#08111a; }
       const gh = 70 * Math.max(1, TS()); const cg = o.createLinearGradient(0, bh - P(gh), 0, bh); cg.addColorStop(0, 'rgba(6,12,18,0)'); cg.addColorStop(1, 'rgba(6,12,18,.85)'); o.fillStyle = cg; o.fillRect(0, bh - P(gh), bw, P(gh));
       const Fc = px => (T.ink ? 'italic ' : '') + F(500, px);
       o.fillStyle = '#e6edf3'; let fs = 12; o.font = Fc(fs); const cap = p.caption ?? autoCaption(p); while (fs > 8.5 && o.measureText(cap).width > bw - P(28)) { fs -= .5; o.font = Fc(fs); }
-      o.fillText(cap, P(14), bh - P(14));
-      pill(o, P(12 + 13 * TS()), P(12 + 13 * TS()), p.star ? p.num + ' ★' : String(p.num), p.star ? '#f2b632' : T.pill, p.star ? '#1c1a12' : '#fff');   // Highlight wie am Bildschirm
+      o.fillText(cap, P(14), bh - P(12 + 3 * TS()));
+      const nt = p.star ? p.num + ' ★' : String(p.num); o.font = F(700, 13); const nw = Math.max(P(26 * TS()), o.measureText(nt).width + P(16 * TS()));
+      pill(o, P(12) + nw / 2, P(12 + 13 * TS()), nt, p.star ? '#f2b632' : T.pill, p.star ? '#1c1a12' : '#fff');   // Highlight wie am Bildschirm
       if (fray > 0) { try { const mk = await loadImg('data:image/svg+xml;base64,' + btoa(frayMask(Math.round(bw), Math.round(bh), Math.round(fray), R, seedOf(p.id)))); o.globalCompositeOperation = 'destination-in'; o.drawImage(mk, 0, 0, bw, bh); o.globalCompositeOperation = 'source-over'; } catch (e) { console.warn('Maske', e); } }
       const cutAmp = inkCutAmp(), cutD = cutAmp > 0 && !(fray > 0) ? inkCut(p.w, p.h, seedOf(p.id), cutAmp) : '';
       if (cutD) { try { const mk = await loadImg('data:image/svg+xml;base64,' + btoa(inkCutMask(bw, bh, cutD, p.w, p.h))); o.globalCompositeOperation = 'destination-in'; o.drawImage(mk, 0, 0, bw, bh); o.globalCompositeOperation = 'source-over'; } catch (e) { console.warn('Schnittkante', e); } }
@@ -3444,6 +3443,8 @@ main { position:relative; overflow:hidden; background:#08111a; }
     }
     return c;
   }
+  // Sperrung mit erhaltener Unterschneidung (Safari kennt ctx.letterSpacing nicht)
+  function spacedKern(g, txt, x, y, gap) { const a = [...txt]; a.forEach((ch, i) => g.fillText(ch, x + g.measureText(a.slice(0, i + 1).join('')).width - g.measureText(ch).width + i * gap, y)); }
   function spaced(g, txt, x, y, gap) { for (const ch of txt) { g.fillText(ch, x, y); x += g.measureText(ch).width + gap; } return x; }
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function pill(g, cx, cy, txt, bg, fg) { const t = TS(); g.font = F(700, 13); const w = Math.max(P(26 * t), g.measureText(txt).width + P(16 * t)); rr(g, cx - w / 2, cy - P(13 * t), w, P(26 * t), P(13 * t)); g.fillStyle = bg; g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, cx, cy); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; }
