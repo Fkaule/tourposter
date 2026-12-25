@@ -873,8 +873,11 @@ main { position:relative; overflow:hidden; background:#08111a; }
 
   // ------------------------------------------------------------ Karte
   let map = null, fallback = false;
+  // Größte Kartenfläche je Seite: MapLibre begrenzt von sich aus auf 4096 px, das reicht nicht einmal für A3 in 300 dpi.
+  // Was die Grafikkarte nicht schafft, nimmt MapLibre selbst zurück; Handys und Tablets bleiben beim alten Wert (Speicher).
+  const MAPMAX = matchMedia('(pointer: fine)').matches ? 16384 : 4096;
   function initMap() {
-    map = new maplibregl.Map({ container: 'map', style: T.map, center: [11.5, 51.5], zoom: 6, attributionControl: true, preserveDrawingBuffer: true, interactive: true, pitchWithRotate: false, dragRotate: false, touchZoomRotate: false });
+    map = new maplibregl.Map({ container: 'map', style: T.map, center: [11.5, 51.5], zoom: 6, attributionControl: true, maxCanvasSize: [MAPMAX, MAPMAX], preserveDrawingBuffer: true, interactive: true, pitchWithRotate: false, dragRotate: false, touchZoomRotate: false });
     map.on('load', () => { addRouteLayers(); if (state.stages.length) fitRoute(); }); map.on('click', mapClickSetPos);
     map.on('mousemove', e => { if (!setPosFor || !state.stages.length) return; const [la, lo] = nearestOnRoute(e.lngLat.lat, e.lngLat.lng); const d = distOf(la, lo); if (d != null) hoverProfile(d, false); });
     map.on('mouseout', () => { if (setPosFor) clearHover(); }); map.on('moveend', () => { if (!layouting) scheduleAuto('map'); });
@@ -890,8 +893,9 @@ main { position:relative; overflow:hidden; background:#08111a; }
     map.on('sourcedata', e => { if (!e.isSourceLoaded) return; clearTimeout(srcT); srcT = setTimeout(() => { if (fillPlaceNames()) render(); }, 400); });
     map.on('error', e => {
       const msg = e?.error?.message || '';
-      if (!fallback && !map.isStyleLoaded() && /fetch|style|network|load/i.test(msg)) { fallback = true; say('Kartenstil nicht erreichbar (offline?) – Route wird ohne Karte gezeigt.', 'err'); map.setStyle({ version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': T.bg } }] }); map.once('styledata', () => setTimeout(addRouteLayers, 200)); }
-      else if (e?.sourceId === 'dem') { if (!demWarned) { demWarned = true; say('Höhendaten für das Geländerelief nicht erreichbar – Relief bleibt aus, die Karte funktioniert normal.', 'warn'); } }
+      if (e?.sourceId === 'dem') { if (!demWarned) { demWarned = true; say('Höhendaten für das Geländerelief nicht erreichbar – Relief bleibt aus, die Karte funktioniert normal.', 'warn'); } }
+      // Ersatzkarte nur, wenn der Stil selbst fehlt. Fehler einzelner Kacheln tragen eine sourceId – sie dürfen nicht die ganze Karte kosten.
+      else if (!fallback && !e?.sourceId && !map.getStyle()) { fallback = true; say('Kartenstil nicht erreichbar (offline?) – Route wird ohne Karte gezeigt.', 'err'); map.setStyle({ version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': T.bg } }] }); map.once('styledata', () => setTimeout(addRouteLayers, 200)); }
       else if (/fetch/i.test(msg)) say('Kartenkacheln nicht erreichbar – Internetverbindung?', 'err');
     });
   }
@@ -1129,7 +1133,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
   let zoomTmr = null; const hiUrl = new Map();
   async function sharpen() {
     if (map && map.setPixelRatio) { const base = basePixelRatio ?? (basePixelRatio = map.getPixelRatio ? map.getPixelRatio() : window.devicePixelRatio);
-      try { map.setPixelRatio(Math.min(4, base * Math.max(1, viewZoom))); } catch (e) {} }
+      try { map.setPixelRatio(Math.min(4, 4096 / Math.max(CW, CH), base * Math.max(1, viewZoom))); } catch (e) {} }   // am Bildschirm reichen 4096 px, sonst ruckelt die Karte
     if (viewZoom < 1.4) return;
     let neu = false;
     for (const p of state.photos) { if (hiUrl.has(p.id)) continue;
@@ -1433,7 +1437,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
   $('#peakthr').addEventListener('input', e => { state.peakThr = +e.target.value; peakThrLabel(); clearTimeout(peakT); peakT = setTimeout(findPeaks, 250); });
   $('#peakthr').addEventListener('dblclick', () => { state.peakThr = null; peakThrLabel(); findPeaks(); });
   let peakT = 0;
-  $('#showpeaks').addEventListener('change', e => { state.showPeaks = e.target.checked; if (state.showPeaks && !state.peaks?.length) findPeaks(); else render(); });
+  $('#showpeaks').addEventListener('change', e => { state.showPeaks = e.target.checked; if (state.showPeaks && !state.peaks?.length) findPeaks(); else { peakLayer(); render(); } });
   $('#showband').addEventListener('change', e => { state.showBand = e.target.checked; state.bandEdited = true; clampPhotos(); render(); scheduleAuto('band'); });
   // 8. Gesamtgröße der Fotos: Automatik → Grundgröße skaliert; sonst alle Fotos um ihre Mitte skalieren
   let lastScale = 1;
@@ -1495,7 +1499,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
       } catch (e) { say(`${f.name}: ${e.message}`, 'err'); console.error(e); }
     }
     state.stages.sort((a, b) => (a.start || 0) - (b.start || 0));
-    keepView = false;   // neue Tourdaten: Ausschnitt darf wieder automatisch passen
+    keepView = false; state.peaks = [];   // neue Tourdaten: Ausschnitt darf wieder automatisch passen, Gipfel neu suchen
     afterTourChange(); if (window.innerWidth <= 900 && state.stages.length) showTab('fotos');
   }
   // Distanz entlang der gesamten Tour (über alle Etappen) <-> Punkt auf der Route
@@ -1590,9 +1594,10 @@ main { position:relative; overflow:hidden; background:#08111a; }
   // Gipfel/Pässe an der Route (Kartenkacheln, Layer mountain_peak): nur für markante Anstiege, Name + offizielle Höhe fürs Höhenprofil
   let peakSeq = 0;
   async function findPeaks() {
-    const my = ++peakSeq; state.peaks = []; if (!map || !state.stages.length || state.showPeaks === false) { peakLayer(); render(); return; }
+    // Vorhandene Gipfel bleiben stehen, bis neue gefunden sind – sonst sind sie ohne Netz nach jedem Neuladen weg
+    const my = ++peakSeq; if (!map || !state.stages.length || state.showPeaks === false) { peakLayer(); render(); return; }
     try {
-      const { list: tops, total } = prominentMaxima(); if (!tops.length) { render(); return; }
+      const { list: tops, total } = prominentMaxima(); if (!tops.length) { state.peaks = []; peakLayer(); render(); return; }
       const tpl = await tileTemplate(); if (!tpl || typeof VectorTile === 'undefined') return;
       const tiles = areaTiles(12, tops.map(t => [t.lat, t.lon]), 1500); const cands = [];
       await Promise.all(tiles.map(async ([x, y]) => { const vt = await tileFetch(12, x, y); const layer = vt && vt.layers.mountain_peak; if (!layer) return;
@@ -1846,6 +1851,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
   let tileTpl = null; const tileCache = new Map();
   async function tileTemplate() {
     if (tileTpl) return tileTpl;
+    while (!map.getStyle()) await new Promise(r => map.once('styledata', r));   // direkt nach dem Öffnen der Seite ist der Kartenstil noch unterwegs
     for (const src of Object.values(map.getStyle().sources || {})) if (src.type === 'vector') {
       if (src.tiles) { tileTpl = src.tiles[0]; break; }
       if (src.url) { try { const tj = await (await fetch(src.url)).json(); if (tj.tiles) { tileTpl = tj.tiles[0]; break; } } catch (e) {} }
@@ -2035,7 +2041,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     if (!$('#stats').contains(document.activeElement)) $('#stats').innerHTML = (state.stats || []).map(([n, l]) => `<div><b contenteditable="true" spellcheck="false">${esc(n)}</b><span contenteditable="true" spellcheck="false">${esc(l)}</span></div>`).join('');
     $('#stages').innerHTML = state.stages.map((s, i) => `<div class="row"><div class="n">${i + 1}</div><div><input value="${(s.name || '').replace(/"/g, '&quot;')}" data-i="${i}" aria-label="Etappenname"><div class="meta">${(s.distance / 1000).toFixed(0)} km · ${nf(s.gain)} Hm${s.hasEle ? '' : ' · keine Höhendaten'}</div></div><button data-del="${i}" title="Entfernen">×</button></div>`).join('');
     $('#stages').querySelectorAll('input').forEach(inp => inp.addEventListener('change', e => { state.stages[+e.target.dataset.i].name = e.target.value; renderProfile(); }));
-    $('#stages').querySelectorAll('button').forEach(b => b.addEventListener('click', e => { state.stages.splice(+e.target.dataset.del, 1); afterTourChange(); }));
+    $('#stages').querySelectorAll('button').forEach(b => b.addEventListener('click', e => { state.stages.splice(+e.target.dataset.del, 1); state.peaks = []; afterTourChange(); }));
     renderTransferList(); clockInfo(); welcomeUI(); inkOptsUI();
     tilesEl.innerHTML = ''; $('#photos').innerHTML = '';
     for (const p of state.photos) {
@@ -2797,9 +2803,10 @@ main { position:relative; overflow:hidden; background:#08111a; }
     let pts = '';
     for (const f of nightsGeo().features) { const q = map.project(f.geometry.coordinates); if (!(q.y < lim && q.x > -50 && q.x < CW + 50)) continue;
       pts += f.properties.kind === 'night'
-        ? `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="9.5" fill="${T.accent}" stroke="${T.halo}" stroke-width="3.5"/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="3.4" fill="#fff"/>`
-        : `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="7" fill="${T.bg}" stroke="${T.accent}" stroke-width="3"/>`; }
-    route.innerHTML = (d ? `<path d="${d}" fill="none" stroke="${T.halo}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path d="${d}" fill="none" stroke="${T.accent}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : '') + pts;
+        ? `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="11.25" fill="${T.accent}" stroke="${T.halo}" stroke-width="3.5"/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="3.4" fill="#fff"/>`
+        : `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="8.5" fill="${T.bg}" stroke="${T.accent}" stroke-width="3"/>`; }   // Radius plus halbe Randbreite: MapLibre legt den Rand außen an
+    // Kontur mit geradem Abschluss: ein runder würde über das Ende hinausragen und die Kartenlinie darunter unterbrechen
+    route.innerHTML = (d ? `<path d="${d}" fill="none" stroke="${T.halo}" stroke-width="9" stroke-linecap="butt" stroke-linejoin="round" opacity=".9"/><path d="${d}" fill="none" stroke="${T.accent}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : '') + pts;
     routeTopTransfers();
   }
   // Punkte auf einer Achse so verschieben, dass sie mindestens gap auseinander liegen.
@@ -3250,10 +3257,16 @@ main { position:relative; overflow:hidden; background:#08111a; }
     g.fillStyle = T.bg; g.fillRect(0, 0, W, H);
     // Karte in hoher Auflösung rendern
     if (map) {
-      const ratio = Math.min(S, 4); const old = basePixelRatio ?? (basePixelRatio = map.getPixelRatio ? map.getPixelRatio() : window.devicePixelRatio);
+      const old = basePixelRatio ?? (basePixelRatio = map.getPixelRatio ? map.getPixelRatio() : window.devicePixelRatio);
       say('Karte wird in Druckauflösung gerendert …');
-      try { map.setPixelRatio(ratio); await new Promise(r => { map.once('idle', r); map.triggerRepaint(); setTimeout(r, 4000); }); g.drawImage(map.getCanvas(), 0, 0, W, H); }
-      finally { map.setPixelRatio(old); }
+      // Verliert die Grafikkarte bei sehr großen Postern den Speicher, wäre die Karte leer: dann mit halber Auflösung noch einmal
+      let lost = false; const onLost = () => { lost = true; }; map.on('webglcontextlost', onLost);
+      try { for (let ratio = S; ; ratio /= 2) { lost = false; map.setPixelRatio(ratio);
+          const done = await new Promise(r => { map.once('idle', () => r(true)); map.triggerRepaint(); setTimeout(() => r(false), 20000); });
+          if (lost && ratio > 1) { await new Promise(r => { map.once('webglcontextrestored', r); setTimeout(r, 5000); }); continue; }
+          if (!done) console.warn('Karte war nach 20 s noch nicht vollständig geladen'); break; }
+        g.drawImage(map.getCanvas(), 0, 0, W, H); }
+      finally { map.off('webglcontextlost', onLost); map.setPixelRatio(old); }
     }
     // Vignette
     const vA = vigA(); const vigH = parseFloat(stage.style.getPropertyValue('--vigH')) || 480; const vg = g.createLinearGradient(0, 0, 0, P(vigH)); vg.addColorStop(0, `rgba(${T.vig},${vA})`); vg.addColorStop(.45, `rgba(${T.vig},${vA * .8})`); vg.addColorStop(1, `rgba(${T.vig},0)`); g.fillStyle = vg; g.fillRect(0, 0, W, P(vigH));
@@ -3266,14 +3279,14 @@ main { position:relative; overflow:hidden; background:#08111a; }
       let cur = null;
       for (const st of state.stages) { for (const p of st.points) { const q = map.project([p[1], p[0]]);
         if (q.y < lim && q.x > -50 && q.x < CW + 50) { (cur = cur || (seg.push([]), seg.at(-1))).push([P(q.x), P(q.y)]); } else cur = null; } cur = null; }
-      for (const pass of [[T.halo, 9, .9], [T.accent, 5, 1]]) { g.strokeStyle = pass[0]; g.lineWidth = P(pass[1]); g.globalAlpha = pass[2]; g.lineCap = 'round'; g.lineJoin = 'round';
+      for (const pass of [[T.halo, 9, .9], [T.accent, 5, 1]]) { g.strokeStyle = pass[0]; g.lineWidth = P(pass[1]); g.globalAlpha = pass[2]; g.lineCap = pass[0] === T.halo ? 'butt' : 'round'; g.lineJoin = 'round';   // Kontur gerade, siehe renderRouteTop
         for (const s of seg) { if (s.length < 2) continue; g.beginPath(); g.moveTo(s[0][0], s[0][1]); for (let i = 1; i < s.length; i++) g.lineTo(s[i][0], s[i][1]); g.stroke(); } }
       g.globalAlpha = 1;
       for (const f of nightsGeo().features) { const q = map.project(f.geometry.coordinates); if (!(q.y < lim && q.x > -50 && q.x < CW + 50)) continue;
         const x = P(q.x), y = P(q.y);
-        if (f.properties.kind === 'night') { g.beginPath(); g.arc(x, y, P(9.5), 0, 7); g.fillStyle = T.accent; g.fill(); g.lineWidth = P(3.5); g.strokeStyle = T.halo; g.stroke();
+        if (f.properties.kind === 'night') { g.beginPath(); g.arc(x, y, P(11.25), 0, 7); g.fillStyle = T.accent; g.fill(); g.lineWidth = P(3.5); g.strokeStyle = T.halo; g.stroke();
           g.beginPath(); g.arc(x, y, P(3.4), 0, 7); g.fillStyle = '#fff'; g.fill(); }
-        else { g.beginPath(); g.arc(x, y, P(7), 0, 7); g.fillStyle = T.bg; g.fill(); g.lineWidth = P(3); g.strokeStyle = T.accent; g.stroke(); } }
+        else { g.beginPath(); g.arc(x, y, P(8.5), 0, 7); g.fillStyle = T.bg; g.fill(); g.lineWidth = P(3); g.strokeStyle = T.accent; g.stroke(); } }
     }
     if (T.ink && map) for (const t of state.transfers || []) { const arc = transferArc(t, 64); if (arc.length < 2) continue;
       g.beginPath(); arc.forEach((c, i) => { const q = map.project(c); i ? g.lineTo(P(q.x), P(q.y)) : g.moveTo(P(q.x), P(q.y)); });
