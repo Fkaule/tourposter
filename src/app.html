@@ -773,14 +773,16 @@ main { position:relative; overflow:hidden; background:#08111a; }
   const LAGEN = ['#28595e', '#356f70', '#4d8780', '#6d9f8d', '#91b79c', '#b4cca9', '#d2dcbd', '#e8e5cc', '#f4ecda', '#fdf8ee'], SEE = '#0f3146';   // Papierlagen von unten nach oben, Gewässer
   const gelStil = (name, grund, see) => ({ version: 8, name, sources: { openmaptiles: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } }, layers: [
     { id: 'bg', type: 'background', paint: { 'background-color': grund } }, { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', paint: { 'fill-color': see } }] });
+  // Dunkle Stile: Ein Drucker macht aus allem unter Helligkeit 11 dasselbe Schwarz, auf mattem Papier sogar unter 30. Zwei dunkle Flächen sind
+  // dann nur noch eine. Deshalb hat das Land mindestens Helligkeit 24 (L* im Lab-Farbraum), das Meer liegt 15 darunter, und das Ufer ist eine helle Linie
   const THEMES = {
-    nacht: { map: 'https://tiles.openfreemap.org/styles/dark', land: '#182a3b', water: '#0d1a26', accent: '#ff5a36', bg: '#0d1a26', vig: '13,26,38', text: '#ffffff', cap: '#e6edf3', sub: '#b7c5d3', muted: '#8fa3b8', band: 'rgba(6,12,18,.86)', line: '#283440', halo: '#0d1a26', pill: 'rgba(13,26,38,.85)', grid: '#283440', axis: '#788c9e', pinBg: '#ffffff', pinFg: '#0d1a26', vigA: .9, tint: '#1e3a55', tintA: .35, sat: .8 },
-    fjord: { map: 'https://tiles.openfreemap.org/styles/fiord', land: '#2d4259', water: '#1c2a3a', accent: '#ffb347', bg: '#1c2a3a', vig: '28,42,58', text: '#ffffff', cap: '#eef3f8', sub: '#c3cfdb', muted: '#8ea0b4', band: 'rgba(12,22,34,.88)', line: '#33475c', halo: '#1c2a3a', pill: 'rgba(28,42,58,.85)', grid: '#33475c', axis: '#8ea0b4', pinBg: '#ffffff', pinFg: '#1c2a3a', vigA: .92, tint: '#274b6e', tintA: .38, sat: .75 },
+    nacht: { map: 'https://tiles.openfreemap.org/styles/dark', land: '#293f55', water: '#0d1a26', ufer: '#6084a8', accent: '#ff5a36', bg: '#0d1a26', vig: '13,26,38', text: '#ffffff', cap: '#e6edf3', sub: '#b7c5d3', muted: '#8fa3b8', band: 'rgba(6,12,18,.86)', line: '#283440', halo: '#0d1a26', pill: 'rgba(13,26,38,.85)', grid: '#283440', axis: '#788c9e', pinBg: '#ffffff', pinFg: '#0d1a26', vigA: .9, tint: '#1e3a55', tintA: .35, sat: .8 },
+    fjord: { map: 'https://tiles.openfreemap.org/styles/fiord', land: '#364d68', water: '#1c2a3a', ufer: '#6b8bb0', accent: '#ffb347', bg: '#1c2a3a', vig: '28,42,58', text: '#ffffff', cap: '#eef3f8', sub: '#c3cfdb', muted: '#8ea0b4', band: 'rgba(12,22,34,.88)', line: '#33475c', halo: '#1c2a3a', pill: 'rgba(28,42,58,.85)', grid: '#33475c', axis: '#8ea0b4', pinBg: '#ffffff', pinFg: '#1c2a3a', vigA: .92, tint: '#274b6e', tintA: .38, sat: .75 },
     hell:  { map: 'https://tiles.openfreemap.org/styles/positron', accent: '#d9452f', bg: '#f4f3ef', vig: '244,243,239', text: '#1c2430', cap: '#1c2430', sub: '#4a5563', muted: '#6b7785', band: 'rgba(255,255,255,.94)', line: '#d5d9de', halo: '#f4f3ef', pill: 'rgba(28,36,48,.85)', grid: '#d5d9de', axis: '#6b7785', pinBg: '#1c2430', pinFg: '#ffffff', vigA: .95, tint: '#e9dfd0', tintA: .3, sat: .8 },
     retro: { map: 'https://tiles.openfreemap.org/styles/bright', accent: '#b8402c', bg: '#f6efe3', vig: '246,239,227', text: '#2b2118', cap: '#2b2118', sub: '#5a4a3a', muted: '#7d6c5c', band: 'rgba(246,239,227,.95)', line: '#d8ccb8', halo: '#f6efe3', pill: 'rgba(43,33,24,.85)', grid: '#d8ccb8', axis: '#7d6c5c', pinBg: '#2b2118', pinFg: '#ffffff', vigA: .95, tint: '#c9924e', tintA: .4, sat: .7 },
     wald:  { map: 'https://tiles.openfreemap.org/styles/liberty', water: '#a3c4c9', accent: '#2f6b46', bg: '#eef1e9', vig: '238,241,233', text: '#1b2a1f', cap: '#1b2a1f', sub: '#42553f', muted: '#6c7d66', band: 'rgba(238,241,233,.95)', line: '#ccd6c2', halo: '#eef1e9', pill: 'rgba(27,42,31,.85)', grid: '#ccd6c2', axis: '#6c7d66', pinBg: '#1b2a1f', pinFg: '#ffffff', vigA: .95, tint: '#7d9a5e', tintA: .35, sat: .72 },
-    kohle: { map: 'https://tiles.openfreemap.org/styles/dark', land: '#2a2018', water: '#14100d', accent: '#f0a830', bg: '#14100d', vig: '20,16,13', text: '#f7f2ea', cap: '#efe7db', sub: '#c3b6a4', muted: '#948674', band: 'rgba(10,8,6,.88)', line: '#3a3128', halo: '#14100d', pill: 'rgba(20,16,13,.85)', grid: '#3a3128', axis: '#948674', pinBg: '#f7f2ea', pinFg: '#14100d', vigA: .92, tint: '#7a5a2e', tintA: .35, sat: .72 },
-    blaupause: { map: 'https://tiles.openfreemap.org/styles/dark', land: '#12304a', water: '#0b1b2b', accent: '#4fc3f7', bg: '#0b1b2b', vig: '11,27,43', text: '#eaf6ff', cap: '#dbecf8', sub: '#a8c4d8', muted: '#7e9bb2', band: 'rgba(5,15,25,.88)', line: '#1f3a52', halo: '#0b1b2b', pill: 'rgba(11,27,43,.85)', grid: '#1f3a52', axis: '#7e9bb2', pinBg: '#eaf6ff', pinFg: '#0b1b2b', vigA: .9, tint: '#1b4a6e', tintA: .4, sat: .68 },
+    kohle: { map: 'https://tiles.openfreemap.org/styles/dark', land: '#413830', water: '#14100d', ufer: '#8f7d69', accent: '#f0a830', bg: '#14100d', vig: '20,16,13', text: '#f7f2ea', cap: '#efe7db', sub: '#c3b6a4', muted: '#948674', band: 'rgba(10,8,6,.88)', line: '#3a3128', halo: '#14100d', pill: 'rgba(20,16,13,.85)', grid: '#3a3128', axis: '#948674', pinBg: '#f7f2ea', pinFg: '#14100d', vigA: .92, tint: '#7a5a2e', tintA: .35, sat: .72 },
+    blaupause: { map: 'https://tiles.openfreemap.org/styles/dark', land: '#204465', water: '#0b1b2b', ufer: '#4e85b7', accent: '#4fc3f7', bg: '#0b1b2b', vig: '11,27,43', text: '#eaf6ff', cap: '#dbecf8', sub: '#a8c4d8', muted: '#7e9bb2', band: 'rgba(5,15,25,.88)', line: '#1f3a52', halo: '#0b1b2b', pill: 'rgba(11,27,43,.85)', grid: '#1f3a52', axis: '#7e9bb2', pinBg: '#eaf6ff', pinFg: '#0b1b2b', vigA: .9, tint: '#1b4a6e', tintA: .4, sat: .68 },
     mono:  { map: 'https://tiles.openfreemap.org/styles/positron', accent: '#141414', bg: '#ffffff', vig: '255,255,255', text: '#141414', cap: '#141414', sub: '#3d3d3d', muted: '#6f6f6f', band: 'rgba(255,255,255,.96)', line: '#dcdcdc', halo: '#ffffff', pill: 'rgba(20,20,20,.85)', grid: '#e4e4e4', axis: '#6f6f6f', pinBg: '#141414', pinFg: '#ffffff', vigA: .96, tint: '#000000', tintA: .06, sat: .08 },
     tusche: { map: INK_STYLE, ink: true, font: 'garamond', accent: INK, inkLine: INK_SOFT, bg: '#ffffff', vig: '255,255,255', text: INK, cap: INK, sub: '#4a3f33', muted: '#6f6558', band: 'rgba(255,255,255,.96)', line: '#cfc8bc', halo: '#ffffff', pill: 'rgba(43,33,24,.85)', grid: '#e4dfd5', axis: '#7a7064', pinBg: INK, pinFg: '#ffffff', vigA: .55, tint: '#3a2e22', tintA: .12, sat: .08 },
     // satz: Titelblock als d Datum, h Titel [Gewicht, Größe, Sperrung in em, …], s Untertitel, n Kennzahl, l Beschriftung [.., .., Sperrung in px], o Ortsnamen
@@ -918,7 +920,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
     const st = stage.style; st.setProperty('--pa', T.accent); st.setProperty('--psh', `0 ${SHADOW()[0]}px ${SHADOW()[1]}px var(--psp, 0px) ${SHADOW()[2]}`); st.setProperty('--pstar', starFg()); st.setProperty('--pvigA', vigA()); applyGrade(); st.setProperty('--pbg', T.bg); st.setProperty('--pvig', T.vig); st.setProperty('--ptext', T.text); st.setProperty('--pcap', T.cap); st.setProperty('--psub', T.sub); st.setProperty('--pmuted', T.muted); st.setProperty('--pband', T.band); st.setProperty('--pline', T.line); st.setProperty('--phalo', T.halo); st.setProperty('--ppill', T.pill);
     if (map && map.getStyle() && map.getLayer('gelaende')) map.removeLayer('gelaende');   // eigene Ebene: beim Wechsel zwischen zwei Stilen bliebe sie sonst liegen
     if (map && prev.map !== T.map) { fallback = false; neuerStil = true; map.setStyle(T.map); }   // Route, Relief und Gipfel ergänzt initMap(), sobald der Stil da ist
-    else if (map && map.getSource && map.getSource('route')) addRouteLayers();
+    else if (map && map.getSource && map.getSource('route')) { addRouteLayers(); terrainLayer(); peakLayer(); }   // gleiche Karte, andere Farben: auch Relief und Gipfel umfärben
     render();
   }
   // Stil vom Nutzer gewählt: ein Stil mit eigener Schrift (Tusche -> Garamond) bringt sie mit; zurück geht es auf die Standardschrift
@@ -1084,11 +1086,13 @@ main { position:relative; overflow:hidden; background:#08111a; }
   const mix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((x, i) => Math.round(x + (B[i] - x) * t).toString(16).padStart(2, '0')).join(''); };
   const firstLabel = () => map.getStyle().layers.find(l => l.type === 'symbol' && !/one_?way/.test(l.id))?.id;
   function calmMap() {
-    if (T.ink || T.gel || !map.getStyle()) return;
+    if (T.ink || T.gel || neuerStil || !map.getStyle()) return;   // nie die alte Karte in den Farben des neuen Stils: Deren Ebenen passen nicht dazu
     const names = shownPlaces().map(p => p.text).filter(Boolean), sig = state.theme + '|' + names.join('|');
     if (map.getLayer('veil') && map.__calm === sig) return; map.__calm = sig;   // nach einem Stilwechsel fehlt der Schleier
     const dark = isDarkTheme(), hell = t => mix(T.land, '#ffffff', t), ton = t => mix(T.bg, T.text, t), paint = (id, o) => { for (const k in o) map.setPaintProperty(id, k, o[k]); };
     if (!map.getLayer('veil')) map.addLayer({ id: 'veil', type: 'background', paint: { 'background-opacity': 0 } }, firstLabel());
+    if (T.ufer && !map.getLayer('ufer') && map.getSource('openmaptiles')) map.addLayer({ id: 'ufer', type: 'line', source: 'openmaptiles', 'source-layer': 'water', filter: ['match', ['get', 'class'], ['ocean', 'lake', 'pond'], true, false],
+      layout: { 'line-join': 'round' }, paint: { 'line-width': ['interpolate', ['linear'], ['zoom'], 5, .7, 9, 1.1, 13, 1.6] } }, 'veil');
     for (const { id, type, filter } of map.getStyle().layers) {
       if (/^(veil|hillshade|title-block|peaks|route|transfer|pts)/.test(id)) continue;
       if (type === 'symbol') {
@@ -1098,7 +1102,7 @@ main { position:relative; overflow:hidden; background:#08111a; }
           map.setLayoutProperty(id, 'text-field', /^water|state|country|continent/.test(id) ? de : ['case', ['<=', ['coalesce', ['get', 'rank'], 99], 6], de, ort]); }
         if (/^water/.test(id)) { if (dark) paint(id, { 'text-color': T.muted, 'text-halo-color': T.water }); continue; }
         if (!/^(label|place)_/.test(id)) { map.setLayoutProperty(id, 'visibility', 'none'); continue; }
-        paint(id, { 'text-color': dark ? T.muted : T.sub, 'text-halo-color': T.halo, 'text-halo-width': 1.3 });
+        paint(id, { 'text-color': dark ? mix(T.muted, T.sub, .5) : T.sub, 'text-halo-color': T.halo, 'text-halo-width': 1.3 });
         if (/country|state|continent/.test(id)) continue;
         // Acht Plätze dicht am Ortspunkt, dann acht weiter weg: so behalten auch Städte direkt an der Route ihren Namen, der Punkt darf dabei unter der Linie liegen
         const ring = [.45, 1.15].flatMap(r => { const s = r * .7; return ['bottom', [0, -r], 'left', [r, 0], 'right', [-r, 0], 'top', [0, r], 'bottom-left', [s, -s], 'bottom-right', [-s, -s], 'top-left', [s, s], 'top-right', [-s, s]]; });
@@ -1106,8 +1110,9 @@ main { position:relative; overflow:hidden; background:#08111a; }
         const own = ['any', ...['name', 'name:de', 'name:latin', 'name_en'].map(k => ['in', ['coalesce', ['get', k], ''], ['literal', names]])], base = filter?.[1]?.[1]?.[0] === 'any' ? filter[2] : filter;
         map.setFilter(id, ['all', ['!', own], ...(base ? [base] : [])]); continue; }
       if (/boundary/.test(id) && !JSON.stringify(filter || '').includes('maritime')) map.setFilter(id, ['all', ['!=', ['get', 'maritime'], 1], ...(filter ? [filter] : [])]);   // Seegrenzen sähen im Wasser wie Straßen aus
-      if (dark) {
-        const c = /water/.test(id) ? T.water : /casing/.test(id) ? T.land : /boundary/.test(id) ? hell(.22) : /motorway/.test(id) ? hell(.2) : /major/.test(id) ? hell(.13) : /highway|road|rail|aeroway/.test(id) ? hell(.08) : /residential|building/.test(id) ? hell(.05) : /wood|park|cover/.test(id) ? mix(T.land, T.water, .3) : T.land;
+      if (dark && /^park/.test(id)) map.setLayoutProperty(id, 'visibility', 'none');   // Schutzgebiete reichen ins Meer und sähen dort wie Inseln aus
+      else if (dark) {
+        const c = id === 'ufer' ? T.ufer : /water/.test(id) ? T.water : /casing/.test(id) ? T.land : /boundary/.test(id) ? hell(.22) : /motorway/.test(id) ? hell(.2) : /major/.test(id) ? hell(.13) : /highway|road|rail|aeroway/.test(id) ? hell(.08) : /residential|building/.test(id) ? hell(.05) : /wood|park|cover/.test(id) ? mix(T.land, T.water, .3) : T.land;
         if (type === 'fill') paint(id, { 'fill-pattern': undefined, 'fill-color': c }); else paint(id, { [type + '-color']: c });
       } else if (T.water && /^water/.test(id)) paint(id, { [type + '-color']: T.water });   // das Wasser dieser Karte ist lila
       else if (type === 'line' && /^(highway|bridge|tunnel|road)/.test(id))
@@ -1171,8 +1176,8 @@ main { position:relative; overflow:hidden; background:#08111a; }
     const dark = isDarkTheme(), k = Math.min(1, .25 + rel * .75);
     const paint = { 'hillshade-exaggeration': k,
       'hillshade-shadow-color': dark ? `rgba(0,0,0,${(.55 * rel + .25).toFixed(2)})` : `rgba(74,53,32,${(.5 * rel + .2).toFixed(2)})`,
-      'hillshade-highlight-color': dark ? `rgba(180,200,220,${(.25 * rel).toFixed(2)})` : `rgba(255,248,235,${(.45 * rel + .15).toFixed(2)})`,
-      'hillshade-accent-color': dark ? 'rgba(30,40,50,.4)' : 'rgba(107,83,54,.35)' };
+      'hillshade-highlight-color': dark ? T.cap + Math.round(102 * rel).toString(16).padStart(2, '0') : `rgba(255,248,235,${(.45 * rel + .15).toFixed(2)})`,
+      'hillshade-accent-color': dark ? T.bg + '66' : 'rgba(107,83,54,.35)' };
     if (!map.getLayer('hillshade')) { const before = (T.ink ? null : firstLabel()) || (map.getLayer('route-halo') ? 'route-halo' : undefined);   // unter die Schrift
       map.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem', paint }, before); }
     else for (const k in paint) map.setPaintProperty('hillshade', k, paint[k]);
@@ -3208,7 +3213,8 @@ void main() { vec2 p = vec2(gl_FragCoord.x, u_h - gl_FragCoord.y) / u_k, li = ve
   }
   // Route über dem Titelverlauf: immer aktiv, aber nur der Teil, der im abgedunkelten Bereich liegt – sonst verschwindet sie dort
   // Zwei getrennte Gruppen im Overlay: die Route (teuer, ändert sich nur mit der Karte) und die
-  // Transferbögen (billig, ändern sich beim Ziehen laufend). So muss beim Ziehen nur die zweite neu.
+  // Transferbögen (billig, ändern sich beim Ziehen laufend). So muss beim Ziehen nur die zweite neu. Die Kontur der Bögen deckt
+  // voll: Darunter liegt dieselbe Strichlinie aus der Karte, ihre Striche sitzen aber woanders und schienen sonst grau durch.
   function routeTopTransfers() {
     const el = $('#rtop-tf'); if (!el || !map) return;
     const vigH = parseFloat(stage.style.getPropertyValue('--vigH')) || 480, lim = T.ink || T.gel ? Infinity : vigH + 10;
@@ -3217,7 +3223,7 @@ void main() { vec2 p = vec2(gl_FragCoord.x, u_h - gl_FragCoord.y) / u_k, li = ve
       let td = '', op = false;
       for (const c of transferArc(t, 64)) { const q = map.project(c);
         if (q.y < lim && q.x > -50 && q.x < CW + 50) { td += (op ? 'L' : 'M') + q.x.toFixed(1) + ',' + q.y.toFixed(1) + ' '; op = true; } else op = false; }
-      if (td) tf += `<path d="${td}" fill="none" stroke="${T.halo}" stroke-width="6" stroke-linecap="butt" opacity=".6"/><path d="${td}" fill="none" stroke="${T.cap}" stroke-width="2.6" stroke-dasharray="5.2 5.7" opacity=".85"/>`; }
+      if (td) tf += `<path d="${td}" fill="none" stroke="${T.halo}" stroke-width="6" stroke-linecap="butt"/><path d="${td}" fill="none" stroke="${T.cap}" stroke-width="2.6" stroke-dasharray="5.2 5.7" opacity=".85"/>`; }
     el.innerHTML = tf;
   }
   let weg = [], bahn = [];   // Route und Transfers in Blattkoordinaten, alle paar Pixel ein Punkt: für die Platzsuche der Namen
@@ -3738,7 +3744,7 @@ void main() { vec2 p = vec2(gl_FragCoord.x, u_h - gl_FragCoord.y) / u_k, li = ve
     if (map) for (const t of state.transfers || []) { const lim = T.ink || T.gel ? Infinity : vigH + 10; let open = false; g.beginPath();
       for (const c of transferArc(t, 64)) { const q = map.project(c); if (!(q.y < lim && q.x > -50 && q.x < CW + 50)) { open = false; continue; }
         if (open) g.lineTo(P(q.x), P(q.y)); else g.moveTo(P(q.x), P(q.y)); open = true; }
-      g.lineCap = 'butt'; g.setLineDash([]); g.strokeStyle = T.halo; g.lineWidth = P(6); g.globalAlpha = .6; g.stroke();
+      g.lineCap = 'butt'; g.setLineDash([]); g.strokeStyle = T.halo; g.lineWidth = P(6); g.globalAlpha = 1; g.stroke();
       g.setLineDash([P(5.2), P(5.7)]); g.strokeStyle = T.cap; g.lineWidth = P(2.6); g.globalAlpha = .85; g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
     if (map && state.stages.length) {
       const lim = T.ink || T.gel ? Infinity : vigH + 10; const seg = [];
